@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import { CommandPalette } from "@/app/components/CommandPalette";
-import { ThemeToggle } from "@/app/components/ThemeToggle";
-import siteConfig from "./data/site-config.json";
+import "./global_styles.css";
+import { ColorSchemeSelector } from "@/app/components/ColorSchemeSelector";
+import { ProjectSearchDialog } from "@/app/components/ProjectSearchDialog";
+import siteConfiguration from "./data/site_configuration.json";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -14,17 +14,20 @@ export const viewport: Viewport = {
   ],
 };
 
+const SITE_DESCRIPTION =
+  "Software design and engineering by Archangel Laboratories for households, civic organizations, industrial teams, and public institutions.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.siteUrl),
+  metadataBase: new URL(siteConfiguration.canonicalSiteUrl),
   title: "Archangel Laboratories",
-  description: "A design and engineering studio building thoughtful, durable software for families, communities, and public institutions.",
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "Archangel Laboratories",
-    description: "A design and engineering studio building thoughtful, durable software for families, communities, and public institutions.",
-    url: siteConfig.siteUrl,
+    description: SITE_DESCRIPTION,
+    url: siteConfiguration.canonicalSiteUrl,
     siteName: "Archangel Laboratories",
     type: "website",
   },
@@ -35,16 +38,16 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInitScript = `
+const colorSchemeInitializationScript = `
 (function() {
   try {
-    var mode = localStorage.getItem("archangel-theme");
-    if (mode === "light" || mode === "dark") {
-      document.documentElement.dataset.theme = mode;
+    var storedScheme = localStorage.getItem("archangel-color-scheme");
+    if (storedScheme === "light" || storedScheme === "dark") {
+      document.documentElement.dataset.theme = storedScheme;
     } else {
       document.documentElement.removeAttribute("data-theme");
     }
-  } catch (e) {}
+  } catch (ignoredError) {}
 })();
 `;
 
@@ -53,18 +56,23 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const backgroundImage = siteConfig.backgroundImage ?? "background.jpeg";
-  const bodyStyle = { "--bg-image": `url("/${backgroundImage}")` } as React.CSSProperties;
+  const backgroundImageFilename =
+    siteConfiguration.backgroundImageFilename ?? "background.jpeg";
+  const bodyCustomProperties = {
+    "--background-image-url": `url("/${backgroundImageFilename}")`,
+  } as React.CSSProperties;
 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: colorSchemeInitializationScript }}
+        />
       </head>
-      <body className="antialiased" style={bodyStyle}>
+      <body className="antialiased" style={bodyCustomProperties}>
         {children}
-        <CommandPalette />
-        <ThemeToggle />
+        <ProjectSearchDialog />
+        <ColorSchemeSelector />
       </body>
     </html>
   );

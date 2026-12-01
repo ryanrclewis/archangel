@@ -2,24 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "Next.js dev",
+      "name": "Next.js Development Server",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": ["run", "start_development_server"],
       "port": 3000,
       "autoPort": true
     },
     {
-      "name": "Vite dev (vinext)",
+      "name": "Cloudflare Worker Development Server (Vinext)",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:vinext"],
-      "port": 3001
-    }
-    ,{
-      "name": "Merriment dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "/Users/ryanrclewis/merriment", "run", "dev"],
-      "port": 3002,
-      "autoPort": false
+      "runtimeArgs": ["run", "start_worker_development_server"],
+      "port": 3001,
+      "autoPort": true
     }
   ]
 }

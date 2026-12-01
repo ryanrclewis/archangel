@@ -1,32 +1,38 @@
 "use client";
 
-import { ArrowUpRightIcon } from "@/app/components/SfSymbols";
+import { ArrowUpRightIcon } from "@/app/components/InterfaceIcons";
 import { SiteHeader } from "@/app/components/SiteHeader";
-import siteConfig from "@/app/data/site-config.json";
+import siteConfiguration from "@/app/data/site_configuration.json";
 
-type PageLayoutProps = {
+type PageLayoutProperties = {
   children: React.ReactNode;
-  hideFooter?: boolean;
+  excludeFooter?: boolean;
 };
 
-export function PageLayout({ children, hideFooter = false }: PageLayoutProps) {
+export function PageLayout({ children, excludeFooter = false }: PageLayoutProperties) {
   return (
     <div className="site-shell min-h-screen">
-      <a href="#main-content" className="skip-link">
-        Skip to content
+      <a href="#main-content" className="skip-navigation-link">
+        Skip to main content
       </a>
       <SiteHeader />
       <main id="main-content" className="site-main" tabIndex={-1}>
         {children}
       </main>
-      {!hideFooter && (
+      {!excludeFooter && (
         <footer className="site-footer">
-          <p>Designed and engineered by Archangel Laboratories.</p>
-          <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
-          <a href="https://x.com/ArchangelLabs" target="_blank" rel="noopener noreferrer">
-            <span>{siteConfig.twitterHandle ?? "@ArchangelLabs"}</span>
-            <ArrowUpRightIcon size="0.9em" className="inline-symbol" />
-            <span className="sr-only"> (opens in a new tab)</span>
+          <p>Archangel Laboratories</p>
+          <a href={`mailto:${siteConfiguration.contactEmailAddress}`}>
+            {siteConfiguration.contactEmailAddress}
+          </a>
+          <a
+            href="https://x.com/ArchangelLabs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{siteConfiguration.socialAccountHandle ?? "@ArchangelLabs"}</span>
+            <ArrowUpRightIcon size="0.9em" className="inline-icon" />
+            <span className="visually-hidden"> (opens in a new browser tab)</span>
           </a>
         </footer>
       )}

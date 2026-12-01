@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BreadcrumbNav } from "@/app/components/BreadcrumbNav";
+import { BreadcrumbNavigation } from "@/app/components/BreadcrumbNavigation";
 import { PageLayout } from "@/app/components/PageLayout";
-import { ProjectClients } from "@/app/components/ProjectClients";
-import { ProjectPreviewCard } from "@/app/components/ProjectPreviewCard";
-import { getArchivedProjects, type Project } from "@/app/data/projects";
-import { formatUppercaseLabel } from "@/app/utils/brandText";
-import { getValueHoverVars } from "@/app/utils/phraseStyles";
+import { ProjectPrincipleList } from "@/app/components/ProjectPrincipleList";
+import { ProjectSummaryCard } from "@/app/components/ProjectSummaryCard";
+import { getArchivedProjects, type Project } from "@/app/data/project_catalog";
+import { computePrincipleHoverVariables } from "@/app/utilities/principle_color_computation";
+import { formatUppercasePreservingTrademarks } from "@/app/utilities/trademark_casing";
 
 export const metadata: Metadata = {
   title: "Project Archive | Archangel Laboratories",
-  description: "Archived research, explorations, and legacy systems from Archangel Laboratories.",
+  description:
+    "Archived projects, superseded system versions, and completed studies retained for reference by Archangel Laboratories.",
 };
 
-function projectTitleHoverStyle(project: Project): React.CSSProperties {
-  const firstValue = project.values?.[0];
-  return firstValue?.text ? getValueHoverVars(firstValue.text, firstValue.color) : {};
+function computeRowHoverStyle(project: Project): React.CSSProperties {
+  const primaryPrinciple = project.principles?.[0];
+  return primaryPrinciple?.name
+    ? computePrincipleHoverVariables(primaryPrinciple.name, primaryPrinciple.colorHex)
+    : {};
 }
 
 export default function ArchivePage() {
@@ -23,49 +26,57 @@ export default function ArchivePage() {
 
   return (
     <PageLayout>
-      <section className="archive-band" aria-labelledby="archive-page-title">
+      <section className="archive-section" aria-labelledby="archive-page-heading">
         <div className="section-heading">
-          <BreadcrumbNav
-            items={[
-              { label: "Home", href: "/" },
+          <BreadcrumbNavigation
+            entries={[
+              { label: "Index", url: "/" },
               { label: "Project Archive" },
             ]}
           />
-          <h1 id="archive-page-title">Project Archive</h1>
-          <p className="lede">
-            Earlier explorations, older system versions, and past research kept here for reference. Everything in the archive is still indexed and searchable with <kbd className="search-hint">⌘K</kbd> / <kbd className="search-hint">Ctrl K</kbd>.
+          <h1 id="archive-page-heading">Project Archive</h1>
+          <p className="introductory-paragraph">
+            Archived projects, superseded system versions, and completed studies retained
+            for reference. Archived records remain indexed in the search dialog (
+            <kbd className="keyboard-shortcut-indicator">⌘K</kbd> /{" "}
+            <kbd className="keyboard-shortcut-indicator">Ctrl K</kbd>).
           </p>
         </div>
 
         {archivedProjects.length === 0 ? (
-          <div className="archive-empty">
-            <p>Nothing is in the archive right now. All current work is listed on the home page.</p>
+          <div className="archive-empty-state">
+            <p>
+              The project archive contains zero records. All published projects are listed
+              on the index page.
+            </p>
             <Link href="/" className="button-secondary">
-              Back to all work
+              Return to index
             </Link>
           </div>
         ) : (
           <div className="archive-list">
             {archivedProjects.map((project) => {
-              const tone = project.clients?.[0]?.tone ?? "muted";
+              const accentTone = project.organizations?.[0]?.accentTone ?? "muted";
               return (
-                <ProjectPreviewCard
-                  key={project.id}
+                <ProjectSummaryCard
+                  key={project.identifier}
                   project={project}
                   className="archive-row"
-                  data-tone={tone}
-                  style={projectTitleHoverStyle(project)}
+                  data-tone={accentTone}
+                  style={computeRowHoverStyle(project)}
                 >
-                  <div className="row-copy">
-                    <span className="archive-name">{project.name}</span>
-                    <ProjectClients
-                      values={project.values ?? []}
-                      className="row-clients"
-                      ariaLabel={`${project.name} phrases`}
+                  <div className="archive-row-content">
+                    <span className="archive-project-name">{project.name}</span>
+                    <ProjectPrincipleList
+                      principles={project.principles ?? []}
+                      className="archive-row-principles"
+                      ariaLabel={`${project.name} principles`}
                     />
                   </div>
-                  <span className="archive-type">{formatUppercaseLabel(project.type)}</span>
-                </ProjectPreviewCard>
+                  <span className="archive-system-type">
+                    {formatUppercasePreservingTrademarks(project.systemType)}
+                  </span>
+                </ProjectSummaryCard>
               );
             })}
           </div>

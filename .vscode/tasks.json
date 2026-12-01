@@ -1,16 +1,16 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "dev: vinext",
-			"type": "shell",
-			"command": "npm",
-			"args": [
-				"run",
-				"dev:vinext"
-			],
-			"isBackground": true,
-			"group": "build"
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Cloudflare Worker Development Server",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "start_worker_development_server"
+      ],
+      "isBackground": true,
+      "group": "build"
+    }
+  ]
 }

@@ -2,11 +2,13 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import vinext from "vinext";
 import { defineConfig } from "vite";
 
-// Node.js built-ins used only by admin API routes (local dev only).
-// Mark them external so they are never bundled into the Cloudflare Worker.
-// The Worker will never call these routes, so the runtime import() will
-// never execute in production.
-const NODE_ONLY_EXTERNALS = ["fs", "path", "child_process"];
+/*
+ * Node.js built-in modules referenced exclusively by local filesystem
+ * administration API routes under app/api/administration/. They are marked
+ * external so that Rollup excludes them from the Cloudflare Worker bundle.
+ * Those routes are not invoked in the deployed Cloudflare Worker environment.
+ */
+const LOCAL_ADMINISTRATION_EXTERNAL_MODULES = ["fs", "path", "child_process"];
 
 export default defineConfig({
   plugins: [
@@ -17,10 +19,10 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
-      external: NODE_ONLY_EXTERNALS,
+      external: LOCAL_ADMINISTRATION_EXTERNAL_MODULES,
     },
   },
   ssr: {
-    external: NODE_ONLY_EXTERNALS,
+    external: LOCAL_ADMINISTRATION_EXTERNAL_MODULES,
   },
 });

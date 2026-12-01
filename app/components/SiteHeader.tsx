@@ -3,25 +3,29 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ChevronRightIcon,
-  LineHorizontal3Icon,
+  CrossMarkIcon,
   MagnifyingGlassIcon,
-  XmarkIcon,
-} from "@/app/components/SfSymbols";
-import { projects, type ProjectSection } from "@/app/data/projects";
+  ThreeHorizontalLinesIcon,
+} from "@/app/components/InterfaceIcons";
+import { projects, type ProjectCategory } from "@/app/data/project_catalog";
 
-const navigationSections: Array<{ key: ProjectSection; label: string; emoji: string }> = [
-  { key: "bespoke", label: "Bespoke", emoji: "🧵" },
-  { key: "government", label: "Government", emoji: "🏛️" },
-  { key: "industry", label: "Industry", emoji: "🏭" },
-  { key: "research", label: "Research", emoji: "📚" },
+const NAVIGATION_CATEGORIES: Array<{
+  category: ProjectCategory;
+  label: string;
+  symbol: string;
+}> = [
+  { category: "custom", label: "Custom", symbol: "🧵" },
+  { category: "government", label: "Government", symbol: "🏛️" },
+  { category: "industry", label: "Industry", symbol: "🏭" },
+  { category: "research", label: "Research", symbol: "📚" },
 ];
 
-const CLOSE_DELAY_MS = 180;
+const PANEL_DISMISS_DELAY_MS = 180;
 
-function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
+function collectFocusableElements(container: HTMLElement | null): HTMLElement[] {
   if (!container) return [];
   return Array.from(
     container.querySelectorAll<HTMLElement>(
@@ -30,280 +34,300 @@ function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
   );
 }
 
-function subscribeNoop(): () => void {
+function subscribeStaticStore(): () => void {
   return () => {};
 }
 
-function getIsApplePlatform(): boolean {
+function detectAppleOperatingSystem(): boolean {
   if (typeof navigator === "undefined") return true;
-  const platform =
-    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+  const reportedPlatform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+      ?.platform ??
     navigator.platform ??
     navigator.userAgent;
-  return /(Mac|iPhone|iPad|iPod)/i.test(platform);
+  return /(Mac|iPhone|iPad|iPod)/i.test(reportedPlatform);
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [expandedDrawerSection, setExpandedDrawerSection] = useState<ProjectSection | null>(null);
-  const [openSection, setOpenSection] = useState<ProjectSection | null>(null);
-  const [displaySection, setDisplaySection] = useState<ProjectSection | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const isApplePlatform = useSyncExternalStore(subscribeNoop, getIsApplePlatform, () => true);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [expandedDrawerCategory, setExpandedDrawerCategory] =
+    useState<ProjectCategory | null>(null);
+  const [openCategory, setOpenCategory] = useState<ProjectCategory | null>(null);
+  const [displayedCategory, setDisplayedCategory] = useState<ProjectCategory | null>(null);
+  const [isSearchDialogOpen, setIsSearchDialogOpen] = useState(false);
+  const [isWindowScrolled, setIsWindowScrolled] = useState(false);
+  const isAppleOperatingSystem = useSyncExternalStore(
+    subscribeStaticStore,
+    detectAppleOperatingSystem,
+    () => true,
+  );
 
-  const closeTimerRef = useRef<number | null>(null);
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const drawerCloseBtnRef = useRef<HTMLButtonElement>(null);
-  const navToggleBtnRef = useRef<HTMLButtonElement>(null);
-  const prevDrawerOpenRef = useRef(false);
+  const dismissTimerReference = useRef<number | null>(null);
+  const mobileDrawerReference = useRef<HTMLDivElement>(null);
+  const drawerCloseButtonReference = useRef<HTMLButtonElement>(null);
+  const drawerOpenButtonReference = useRef<HTMLButtonElement>(null);
+  const wasMobileDrawerOpenReference = useRef(false);
 
-  const clearCloseTimer = useCallback(() => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
+  const cancelDismissTimer = useCallback(() => {
+    if (dismissTimerReference.current !== null) {
+      window.clearTimeout(dismissTimerReference.current);
+      dismissTimerReference.current = null;
     }
   }, []);
 
-  const openMenu = useCallback(
-    (section: ProjectSection) => {
-      clearCloseTimer();
+  const openCategoryPanel = useCallback(
+    (category: ProjectCategory) => {
+      cancelDismissTimer();
       window.dispatchEvent(
-        new CustomEvent("command-palette-close", { detail: { reason: "nav-switch" } }),
+        new CustomEvent("project-search-dialog-close", {
+          detail: { reason: "navigation-switch" },
+        }),
       );
-      setOpenSection(section);
-      setDisplaySection(section);
+      setOpenCategory(category);
+      setDisplayedCategory(category);
     },
-    [clearCloseTimer],
+    [cancelDismissTimer],
   );
 
-  const closeMenu = useCallback(() => {
-    clearCloseTimer();
-    setOpenSection(null);
-  }, [clearCloseTimer]);
+  const closeCategoryPanel = useCallback(() => {
+    cancelDismissTimer();
+    setOpenCategory(null);
+  }, [cancelDismissTimer]);
 
-  const scheduleClose = useCallback(() => {
-    clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      closeTimerRef.current = null;
-      setOpenSection(null);
+  const schedulePanelDismissal = useCallback(() => {
+    cancelDismissTimer();
+    dismissTimerReference.current = window.setTimeout(() => {
+      dismissTimerReference.current = null;
+      setOpenCategory(null);
       window.dispatchEvent(
-        new CustomEvent("command-palette-close", { detail: { reason: "hover-leave" } }),
+        new CustomEvent("project-search-dialog-close", {
+          detail: { reason: "pointer-leave" },
+        }),
       );
-    }, CLOSE_DELAY_MS);
-  }, [clearCloseTimer]);
+    }, PANEL_DISMISS_DELAY_MS);
+  }, [cancelDismissTimer]);
 
-  const handleOpenSearchHover = useCallback(() => {
-    clearCloseTimer();
-    setOpenSection(null);
+  const openSearchDialogFromHover = useCallback(() => {
+    cancelDismissTimer();
+    setOpenCategory(null);
     window.dispatchEvent(
-      new CustomEvent("command-palette-open", { detail: { trigger: "hover" } }),
+      new CustomEvent("project-search-dialog-open", { detail: { trigger: "hover" } }),
     );
-  }, [clearCloseTimer]);
+  }, [cancelDismissTimer]);
 
-  const handleOpenSearchClick = useCallback(() => {
-    clearCloseTimer();
-    setOpenSection(null);
+  const openSearchDialogFromClick = useCallback(() => {
+    cancelDismissTimer();
+    setOpenCategory(null);
     window.dispatchEvent(
-      new CustomEvent("command-palette-open", { detail: { trigger: "click" } }),
+      new CustomEvent("project-search-dialog-open", { detail: { trigger: "click" } }),
     );
-  }, [clearCloseTimer]);
+  }, [cancelDismissTimer]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 4);
+    const updateScrollState = () => {
+      setIsWindowScrolled(window.scrollY > 4);
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDrawerOpen(false);
-        setOpenSection(null);
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileDrawerOpen(false);
+        setOpenCategory(null);
       }
     };
-    const onPaletteState = (event: Event) => {
-      const detail = (event as CustomEvent<{ open?: boolean }>).detail;
-      const isPaletteOpen = Boolean(detail?.open);
-      setSearchOpen(isPaletteOpen);
-      if (isPaletteOpen) {
-        setOpenSection(null);
-        setDrawerOpen(false);
+
+    const handleSearchDialogState = (event: Event) => {
+      const eventDetail = (event as CustomEvent<{ open?: boolean }>).detail;
+      const dialogOpen = Boolean(eventDetail?.open);
+      setIsSearchDialogOpen(dialogOpen);
+      if (dialogOpen) {
+        setOpenCategory(null);
+        setIsMobileDrawerOpen(false);
       }
     };
-    const onPaletteHoverEnter = () => clearCloseTimer();
-    const onPaletteHoverLeave = () => scheduleClose();
 
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("command-palette-state", onPaletteState);
-    window.addEventListener("command-palette-hover-enter", onPaletteHoverEnter);
-    window.addEventListener("command-palette-hover-leave", onPaletteHoverLeave);
+    const handleDialogPointerEnter = () => cancelDismissTimer();
+    const handleDialogPointerLeave = () => schedulePanelDismissal();
+
+    window.addEventListener("keydown", handleEscapeKey);
+    window.addEventListener("project-search-dialog-state", handleSearchDialogState);
+    window.addEventListener("project-search-dialog-pointer-enter", handleDialogPointerEnter);
+    window.addEventListener("project-search-dialog-pointer-leave", handleDialogPointerLeave);
 
     return () => {
-      clearCloseTimer();
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("command-palette-state", onPaletteState);
-      window.removeEventListener("command-palette-hover-enter", onPaletteHoverEnter);
-      window.removeEventListener("command-palette-hover-leave", onPaletteHoverLeave);
+      cancelDismissTimer();
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("keydown", handleEscapeKey);
+      window.removeEventListener("project-search-dialog-state", handleSearchDialogState);
+      window.removeEventListener(
+        "project-search-dialog-pointer-enter",
+        handleDialogPointerEnter,
+      );
+      window.removeEventListener(
+        "project-search-dialog-pointer-leave",
+        handleDialogPointerLeave,
+      );
     };
-  }, [clearCloseTimer, scheduleClose]);
+  }, [cancelDismissTimer, schedulePanelDismissal]);
 
-  // Modal focus management and scroll lock for mobile drawer
   useEffect(() => {
-    if (drawerOpen) {
-      prevDrawerOpenRef.current = true;
-      const prevOverflow = document.body.style.overflow;
+    if (isMobileDrawerOpen) {
+      wasMobileDrawerOpenReference.current = true;
+      const previousBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
-      requestAnimationFrame(() => drawerCloseBtnRef.current?.focus());
+      requestAnimationFrame(() => drawerCloseButtonReference.current?.focus());
 
-      const handleTrap = (e: KeyboardEvent) => {
-        if (e.key !== "Tab") return;
-        const focusables = getFocusableElements(drawerRef.current);
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
+      const constrainTabFocus = (event: KeyboardEvent) => {
+        if (event.key !== "Tab") return;
+        const focusableElements = collectFocusableElements(mobileDrawerReference.current);
+        if (focusableElements.length === 0) return;
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
         }
       };
 
-      window.addEventListener("keydown", handleTrap);
+      window.addEventListener("keydown", constrainTabFocus);
       return () => {
-        document.body.style.overflow = prevOverflow;
-        window.removeEventListener("keydown", handleTrap);
+        document.body.style.overflow = previousBodyOverflow;
+        window.removeEventListener("keydown", constrainTabFocus);
       };
     }
 
-    if (prevDrawerOpenRef.current) {
-      prevDrawerOpenRef.current = false;
-      navToggleBtnRef.current?.focus();
+    if (wasMobileDrawerOpenReference.current) {
+      wasMobileDrawerOpenReference.current = false;
+      drawerOpenButtonReference.current?.focus();
     }
-  }, [drawerOpen]);
+  }, [isMobileDrawerOpen]);
 
-  const isExpanded = Boolean(openSection || searchOpen);
-  const activeSectionProjects = displaySection
-    ? projects.filter((project) => project.section === displaySection && !project.archived)
+  const isHeaderOverlayOpen = Boolean(openCategory || isSearchDialogOpen);
+  const displayedCategoryProjects = displayedCategory
+    ? projects.filter(
+        (project) => project.category === displayedCategory && !project.archived,
+      )
     : [];
 
-  const shortcutLabel = isApplePlatform ? "⌘K" : "Ctrl K";
-  const shortcutAria = isApplePlatform ? "Command K" : "Control K";
+  const shortcutNotation = isAppleOperatingSystem ? "⌘K" : "Ctrl K";
+  const shortcutSpokenLabel = isAppleOperatingSystem ? "Command K" : "Control K";
 
   return (
     <>
       <header
-        className={`site-header ${isScrolled ? "is-scrolled" : ""} ${isExpanded ? "nav-expanded" : ""}`.trim()}
+        className={`site-header ${isWindowScrolled ? "is-scrolled" : ""} ${isHeaderOverlayOpen ? "is-overlay-open" : ""}`.trim()}
         aria-label="Site header"
-        onMouseEnter={clearCloseTimer}
+        onMouseEnter={cancelDismissTimer}
         onMouseLeave={(event) => {
-          const nextTarget = event.relatedTarget;
+          const destinationElement = event.relatedTarget;
           if (
-            nextTarget instanceof Element &&
-            (nextTarget.closest(".command-palette") || nextTarget.closest(".site-nav-dropdown"))
+            destinationElement instanceof Element &&
+            (destinationElement.closest(".search-dialog") ||
+              destinationElement.closest(".site-navigation-panel"))
           ) {
             return;
           }
-          scheduleClose();
+          schedulePanelDismissal();
         }}
       >
-        <Link className="site-mark" href="/" onClick={closeMenu}>
+        <Link className="site-identity" href="/" onClick={closeCategoryPanel}>
           <Image src="/icon.svg" alt="" width={32} height={32} priority />
           <span>Archangel Laboratories</span>
         </Link>
 
         <button
-          ref={navToggleBtnRef}
+          ref={drawerOpenButtonReference}
           type="button"
-          className="nav-toggle"
+          className="navigation-menu-button"
           aria-label="Open navigation menu"
-          aria-controls="mobile-drawer"
-          aria-expanded={drawerOpen}
-          onClick={() => setDrawerOpen(true)}
+          aria-controls="mobile-navigation-drawer"
+          aria-expanded={isMobileDrawerOpen}
+          onClick={() => setIsMobileDrawerOpen(true)}
         >
-          <LineHorizontal3Icon size="1.35rem" />
+          <ThreeHorizontalLinesIcon size="1.35rem" />
         </button>
 
         <nav
-          className={`site-nav ${isExpanded ? "has-active" : ""}`}
+          className={`site-navigation ${isHeaderOverlayOpen ? "has-active-item" : ""}`}
           aria-label="Primary navigation"
         >
-          {navigationSections.map(({ key, label, emoji }) => {
-            const isCurrent = pathname === `/categories/${key}`;
+          {NAVIGATION_CATEGORIES.map(({ category, label, symbol }) => {
+            const isCurrentRoute = pathname === `/categories/${category}`;
             return (
               <div
-                className={`site-nav-menu ${openSection === key ? "is-open" : ""}`}
-                key={key}
-                onMouseEnter={() => openMenu(key)}
+                className={`site-navigation-item ${openCategory === category ? "is-open" : ""}`}
+                key={category}
+                onMouseEnter={() => openCategoryPanel(category)}
               >
                 <Link
-                  href={`/categories/${key}`}
-                  aria-current={isCurrent ? "page" : undefined}
-                  aria-expanded={openSection === key}
-                  onClick={closeMenu}
+                  href={`/categories/${category}`}
+                  aria-current={isCurrentRoute ? "page" : undefined}
+                  aria-expanded={openCategory === category}
+                  onClick={closeCategoryPanel}
                 >
-                  <span className="nav-emoji" aria-hidden="true">
-                    {emoji}
+                  <span className="navigation-symbol" aria-hidden="true">
+                    {symbol}
                   </span>
-                  <span className="nav-label">{label}</span>
+                  <span className="navigation-label">{label}</span>
                 </Link>
               </div>
             );
           })}
           <button
             type="button"
-            className={`command-palette-trigger ${searchOpen ? "is-open" : ""}`}
-            onClick={handleOpenSearchClick}
-            onMouseEnter={handleOpenSearchHover}
-            aria-label={`Search projects (${shortcutAria})`}
-            aria-expanded={searchOpen}
-            aria-controls="command-palette-dialog"
-            title={`Search projects (${shortcutLabel})`}
+            className={`search-dialog-trigger ${isSearchDialogOpen ? "is-open" : ""}`}
+            onClick={openSearchDialogFromClick}
+            onMouseEnter={openSearchDialogFromHover}
+            aria-label={`Search projects (${shortcutSpokenLabel})`}
+            aria-expanded={isSearchDialogOpen}
+            aria-controls="project-search-dialog"
+            title={`Search projects (${shortcutNotation})`}
           >
-            <span className="nav-emoji" aria-hidden="true">
+            <span className="navigation-symbol" aria-hidden="true">
               🔍
             </span>
-            <span className="nav-label">Search</span>
-            <kbd className="search-hint" aria-hidden="true">
-              {shortcutLabel}
+            <span className="navigation-label">Search</span>
+            <kbd className="keyboard-shortcut-indicator" aria-hidden="true">
+              {shortcutNotation}
             </kbd>
           </button>
         </nav>
       </header>
 
       <div
-        className={`site-nav-dropdown ${openSection ? "is-open" : ""}`}
-        aria-hidden={!openSection}
-        inert={!openSection}
-        onMouseEnter={clearCloseTimer}
+        className={`site-navigation-panel ${openCategory ? "is-open" : ""}`}
+        aria-hidden={!openCategory}
+        inert={!openCategory}
+        onMouseEnter={cancelDismissTimer}
         onMouseLeave={(event) => {
-          const nextTarget = event.relatedTarget;
-          if (nextTarget instanceof Element && nextTarget.closest(".site-header")) {
+          const destinationElement = event.relatedTarget;
+          if (destinationElement instanceof Element && destinationElement.closest(".site-header")) {
             return;
           }
-          scheduleClose();
+          schedulePanelDismissal();
         }}
       >
-        {displaySection && (
-          <div className="site-nav-dropdown-inner">
+        {displayedCategory && (
+          <div className="site-navigation-panel-content">
             <div
-              className={`site-nav-project-list ${
-                activeSectionProjects.length > 5 ? "is-multi-column" : ""
+              className={`site-navigation-project-list ${
+                displayedCategoryProjects.length > 5 ? "is-multi-column" : ""
               }`}
             >
-              {activeSectionProjects.map((project) => (
+              {displayedCategoryProjects.map((project) => (
                 <Link
-                  href={`/projects/${project.id}`}
-                  key={project.id}
-                  onClick={closeMenu}
+                  href={`/projects/${project.identifier}`}
+                  key={project.identifier}
+                  onClick={closeCategoryPanel}
                 >
-                  {project.emoji && (
-                    <span className="site-nav-project-emoji" aria-hidden="true">
-                      {project.emoji}
+                  {project.symbol && (
+                    <span className="site-navigation-project-symbol" aria-hidden="true">
+                      {project.symbol}
                     </span>
                   )}
                   <span>{project.name}</span>
@@ -315,69 +339,71 @@ export function SiteHeader() {
       </div>
 
       <div
-        id="mobile-drawer"
-        ref={drawerRef}
+        id="mobile-navigation-drawer"
+        ref={mobileDrawerReference}
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation Menu"
-        aria-hidden={!drawerOpen}
-        inert={!drawerOpen}
-        className={`mobile-drawer ${drawerOpen ? "open" : ""}`}
+        aria-label="Navigation menu"
+        aria-hidden={!isMobileDrawerOpen}
+        inert={!isMobileDrawerOpen}
+        className={`mobile-navigation-drawer ${isMobileDrawerOpen ? "is-open" : ""}`}
       >
-        <div className="drawer-inner">
+        <div className="drawer-content">
           <div className="drawer-header">
-            <span className="drawer-title">Menu</span>
+            <span className="drawer-title">Navigation</span>
             <button
-              ref={drawerCloseBtnRef}
+              ref={drawerCloseButtonReference}
               type="button"
-              className="drawer-close"
-              aria-label="Close Navigation Menu"
-              onClick={() => setDrawerOpen(false)}
+              className="drawer-close-button"
+              aria-label="Close navigation menu"
+              onClick={() => setIsMobileDrawerOpen(false)}
             >
-              <XmarkIcon size="1.25rem" />
+              <CrossMarkIcon size="1.25rem" />
             </button>
           </div>
-          <nav className="drawer-nav" aria-label="Mobile navigation">
-            {navigationSections.map(({ key, label, emoji }) => {
-              const isCurrent = pathname === `/categories/${key}`;
-              const isSubOpen = expandedDrawerSection === key;
-              const sectionProjects = projects.filter(
-                (project) => project.section === key && !project.archived,
+          <nav className="drawer-navigation" aria-label="Mobile navigation">
+            {NAVIGATION_CATEGORIES.map(({ category, label, symbol }) => {
+              const isCurrentRoute = pathname === `/categories/${category}`;
+              const isSublistExpanded = expandedDrawerCategory === category;
+              const categoryProjects = projects.filter(
+                (project) => project.category === category && !project.archived,
               );
               return (
-                <div className="drawer-nav-group" key={key}>
-                  <div className="drawer-nav-row">
+                <div className="drawer-navigation-group" key={category}>
+                  <div className="drawer-navigation-row">
                     <Link
-                      href={`/categories/${key}`}
-                      aria-current={isCurrent ? "page" : undefined}
-                      onClick={() => setDrawerOpen(false)}
+                      href={`/categories/${category}`}
+                      aria-current={isCurrentRoute ? "page" : undefined}
+                      onClick={() => setIsMobileDrawerOpen(false)}
                     >
-                      <span aria-hidden="true">{emoji}</span>
+                      <span aria-hidden="true">{symbol}</span>
                       <span>{label}</span>
                     </Link>
-                    {sectionProjects.length > 0 && (
+                    {categoryProjects.length > 0 && (
                       <button
                         type="button"
-                        className="drawer-expand-btn"
-                        aria-expanded={isSubOpen}
-                        aria-label={`${isSubOpen ? "Collapse" : "Expand"} ${label} projects`}
+                        className="drawer-expand-button"
+                        aria-expanded={isSublistExpanded}
+                        aria-label={`${isSublistExpanded ? "Collapse" : "Expand"} ${label} projects`}
                         onClick={() =>
-                          setExpandedDrawerSection((prev) => (prev === key ? null : key))
+                          setExpandedDrawerCategory((previousCategory) =>
+                            previousCategory === category ? null : category,
+                          )
                         }
                       >
                         <ChevronRightIcon size="1.05rem" />
                       </button>
                     )}
                   </div>
-                  {isSubOpen && sectionProjects.length > 0 && (
+                  {isSublistExpanded && categoryProjects.length > 0 && (
                     <div className="drawer-sublist">
-                      {sectionProjects.map((project) => (
+                      {categoryProjects.map((project) => (
                         <Link
-                          key={project.id}
-                          href={`/projects/${project.id}`}
-                          onClick={() => setDrawerOpen(false)}
+                          key={project.identifier}
+                          href={`/projects/${project.identifier}`}
+                          onClick={() => setIsMobileDrawerOpen(false)}
                         >
-                          {project.emoji && <span aria-hidden="true">{project.emoji}</span>}
+                          {project.symbol && <span aria-hidden="true">{project.symbol}</span>}
                           <span>{project.name}</span>
                         </Link>
                       ))}
@@ -388,13 +414,13 @@ export function SiteHeader() {
             })}
             <button
               type="button"
-              className="drawer-action-btn"
+              className="drawer-action-button"
               onClick={() => {
-                setDrawerOpen(false);
-                handleOpenSearchClick();
+                setIsMobileDrawerOpen(false);
+                openSearchDialogFromClick();
               }}
             >
-              <MagnifyingGlassIcon size="1.05rem" className="inline-symbol" />
+              <MagnifyingGlassIcon size="1.05rem" className="inline-icon" />
               <span>Search projects</span>
             </button>
           </nav>
@@ -402,15 +428,15 @@ export function SiteHeader() {
       </div>
 
       <div
-        className={`drawer-overlay ${drawerOpen ? "open" : ""}`}
+        className={`drawer-backdrop ${isMobileDrawerOpen ? "is-open" : ""}`}
         aria-hidden="true"
-        onClick={() => setDrawerOpen(false)}
+        onClick={() => setIsMobileDrawerOpen(false)}
       />
 
       <div
-        className={`site-nav-backdrop ${openSection ? "open" : ""}`}
+        className={`site-navigation-backdrop ${openCategory ? "is-open" : ""}`}
         aria-hidden="true"
-        onClick={closeMenu}
+        onClick={closeCategoryPanel}
       />
     </>
   );

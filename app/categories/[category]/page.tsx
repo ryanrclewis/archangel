@@ -1,39 +1,46 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BreadcrumbNav } from "@/app/components/BreadcrumbNav";
-import { CategoryCarousel } from "@/app/components/CategoryCarousel";
-import { CvSection } from "@/app/components/CvSection";
+import { BreadcrumbNavigation } from "@/app/components/BreadcrumbNavigation";
+import { CategoryHorizontalList } from "@/app/components/CategoryHorizontalList";
+import { CurriculumVitaeSection } from "@/app/components/CurriculumVitaeSection";
 import { PageLayout } from "@/app/components/PageLayout";
 import {
-  bespokeEntries,
-  educationEntries,
-  experienceEntries,
-  governmentEntries,
-} from "@/app/data/cv";
-import { projects, type ProjectSection } from "@/app/data/projects";
-import siteConfig from "@/app/data/site-config.json";
+  customSystemRecords,
+  educationRecords,
+  governmentRecords,
+  industryRecords,
+} from "@/app/data/curriculum_vitae";
+import { projects, type ProjectCategory } from "@/app/data/project_catalog";
+import siteConfiguration from "@/app/data/site_configuration.json";
 
-const categoryDetails: Record<ProjectSection, { label: string; description: string }> = {
-  bespoke: {
-    label: "Bespoke",
-    description: "Purpose-built tools for particular people, communities, and missions.",
+const CATEGORY_SPECIFICATIONS: Record<
+  ProjectCategory,
+  { label: string; description: string }
+> = {
+  custom: {
+    label: "Custom",
+    description:
+      "Software systems developed for individual organizations, parishes, and households.",
   },
   government: {
     label: "Government",
-    description: "Public systems designed to make essential services clearer and more humane.",
+    description:
+      "Public-sector web portals, regulatory registries, and statewide design standards developed for government agencies.",
   },
   industry: {
     label: "Industry",
-    description: "Product and experience design built alongside engineering and business teams.",
+    description:
+      "Human-machine interfaces, enterprise applications, and product design specifications developed with commercial engineering teams.",
   },
   research: {
     label: "Research",
-    description: "User research, prototypes, and explorations that turn open questions into grounded design decisions.",
+    description:
+      "Empirical user studies, accessibility evaluations, and interface prototypes conducted in university research programs.",
   },
 };
 
 export function generateStaticParams() {
-  return Object.keys(categoryDetails).map((category) => ({ category }));
+  return Object.keys(CATEGORY_SPECIFICATIONS).map((category) => ({ category }));
 }
 
 export async function generateMetadata({
@@ -41,94 +48,89 @@ export async function generateMetadata({
 }: {
   params: Promise<{ category: string }>;
 }): Promise<Metadata> {
-  const { category: categorySlug } = await params;
-  const details = categoryDetails[categorySlug as ProjectSection];
-  if (!details) {
+  const { category: categoryIdentifier } = await params;
+  const specification = CATEGORY_SPECIFICATIONS[categoryIdentifier as ProjectCategory];
+  if (!specification) {
     return { title: "Category Not Found | Archangel Laboratories" };
   }
   return {
-    title: `${details.label} | Archangel Laboratories`,
-    description: details.description,
+    title: `${specification.label} | Archangel Laboratories`,
+    description: specification.description,
   };
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
-  const { category: categorySlug } = await params;
-  const details = categoryDetails[categorySlug as ProjectSection];
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}) {
+  const { category: categoryIdentifier } = await params;
+  const specification = CATEGORY_SPECIFICATIONS[categoryIdentifier as ProjectCategory];
 
-  if (!details) notFound();
+  if (!specification) notFound();
 
   const categoryProjects = projects.filter(
-    (project) => project.section === categorySlug && !project.archived,
+    (project) => project.category === categoryIdentifier && !project.archived,
   );
-
-  const bespokeCtaCard =
-    categorySlug === "bespoke"
-      ? {
-          emoji: "🤝",
-          type: "Custom Software",
-          title: "Your Business",
-          description:
-            "Thoughtful, human-centered software and AI workflows built around how your team actually works.",
-          href: `mailto:${siteConfig.contactEmail}`,
-          ctaLabel: "Start a project",
-          tone: "amber" as const,
-        }
-      : undefined;
 
   return (
     <PageLayout>
       <div className="category-page">
-        <section className="category-hero" aria-labelledby="category-title">
-          <BreadcrumbNav
-            items={[
-              { label: "Home", href: "/" },
-              { label: details.label },
+        <section className="category-header" aria-labelledby="category-heading">
+          <BreadcrumbNavigation
+            entries={[
+              { label: "Index", url: "/" },
+              { label: specification.label },
             ]}
           />
-          <h1 id="category-title">{details.label}</h1>
+          <h1 id="category-heading">{specification.label}</h1>
           <p>
-            {details.description}
-            {categorySlug === "bespoke" && (
+            {specification.description}
+            {categoryIdentifier === "custom" && (
               <>
                 {" "}
-                To explore human-centered AI experiences for your organization,{" "}
-                <a className="category-hero-link" href={`mailto:${siteConfig.contactEmail}`}>
-                  contact us
+                Inquiries regarding custom software development are received at{" "}
+                <a
+                  className="category-header-link"
+                  href={`mailto:${siteConfiguration.contactEmailAddress}`}
+                >
+                  {siteConfiguration.contactEmailAddress}
                 </a>
                 .
               </>
             )}
           </p>
         </section>
-        <CategoryCarousel projects={categoryProjects} ctaCard={bespokeCtaCard} />
-        {categorySlug === "bespoke" && (
-          <CvSection
-            id="timeline"
-            title="Timeline"
-            entries={bespokeEntries}
+
+        <CategoryHorizontalList projects={categoryProjects} />
+
+        {categoryIdentifier === "custom" && (
+          <CurriculumVitaeSection
+            identifier="chronology"
+            title="Chronology"
+            records={customSystemRecords}
           />
         )}
-        {categorySlug === "government" && (
-          <CvSection
-            id="experience"
-            title="Experience"
-            entries={governmentEntries}
+        {categoryIdentifier === "government" && (
+          <CurriculumVitaeSection
+            identifier="public-service"
+            title="Public Service"
+            records={governmentRecords}
           />
         )}
-        {categorySlug === "industry" && (
-          <CvSection
-            id="experience"
-            title="Experience"
-            entries={experienceEntries}
+        {categoryIdentifier === "industry" && (
+          <CurriculumVitaeSection
+            identifier="industrial-employment"
+            title="Industrial Employment"
+            records={industryRecords}
           />
         )}
-        {categorySlug === "research" && (
-          <CvSection
-            id="education"
-            title="Education"
-            subtitle="Current graduate studies and prior undergraduate training at Michigan State University."
-            entries={educationEntries}
+        {categoryIdentifier === "research" && (
+          <CurriculumVitaeSection
+            identifier="academic-degrees"
+            title="Academic Degrees"
+            subtitle="Graduate and undergraduate degree programs completed or in progress at Michigan State University."
+            records={educationRecords}
           />
         )}
       </div>

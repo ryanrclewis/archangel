@@ -1,0 +1,1735 @@
+[
+  {
+    "curationNote": "Select 4 to 5 projects (candidates: well-record-retrieval-system, heirloom, saintstombs, one-state-one-brand, digital-guidelines, general-motors) to assign featured: true, featuredSequence, and demonstratedCapability. Select 2018–2019 projects to assign archived: true.",
+    "identifier": "saintstombs",
+    "category": "custom",
+    "name": "SaintsTombs",
+    "symbol": "🪦",
+    "systemType": "Web Application",
+    "operationalStatus": "OPERATIONAL",
+    "releaseDate": "Jan 2026",
+    "primaryUrl": "https://saintstombs.com",
+    "summary": "An open-access digital gazetteer indexing 14,290 holy figures across 5,824 shrines and 138 countries.",
+    "description": "An open-access digital gazetteer and hagiographical index recording 14,290 holy figures across 5,824 shrines and 138 countries. Re-architected in January 2026 as a static-indexed React 19 and TypeScript single-page application with a Git-backed Markdown editor on Cloudflare Pages and Workers, achieving 0.62 ms median client-side search latency.",
+    "organizations": [
+      {
+        "name": "BKO",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "faith"
+      },
+      {
+        "name": "hope"
+      },
+      {
+        "name": "evangelization"
+      }
+    ],
+    "capabilities": [
+      "Static JSON search index (14,290 figures, 5,824 shrines, 138 countries) with 0.62 ms p50 client-side filtering",
+      "Git-backed Markdown editor on Cloudflare Pages Workers (2.27 KB gzip) with lossless bidirectional serialization",
+      "75.48 KB gzipped React 19, TypeScript 5.9, and Vite 8 entry bundle with route-level code splitting",
+      "Keyboard skip-navigation link, WAI-ARIA focus-trapped search dialog (⌘K), and aria-live result counts",
+      "Browser-computed Gregorian Easter computus driving five liturgical color palettes"
+    ],
+    "externalReferences": [
+      {
+        "label": "GitHub Repository",
+        "url": "https://github.com/ryanrclewis/saintstombs"
+      }
+    ],
+    "caseStudy": "# SaintsTombs: Frontend Architecture, Static Indexing, and Hagiographical Gazetteer Specification\n\n> **Operational System:** [saintstombs.com](https://saintstombs.com) · **Source Repository:** [github.com/ryanrclewis/saintstombs](https://github.com/ryanrclewis/saintstombs)  \n> **Scope:** Information Architecture, Design System, Frontend Engineering, Cloudflare Worker Authentication and Commit Interface, Build-Time Index Compiler  \n> **Technology Stack:** React 19 · TypeScript 5.9 · Vite 8 · React Router 7 · Marked · Gray Matter · Cloudflare Pages and Workers (`_worker.js`) · GitHub Contents API\n\n---\n\n## Overview\n\n**SaintsTombs** is an open-access digital gazetteer and hagiographical index recording **14,290 holy figures** across **5,824 shrines, churches, and municipalities** in **138 countries** on six continents. The underlying corpus was compiled manually beginning in 2003 by an independent researcher from printed martyrologies, diocesan records, and site visits. The commission specified two requirements: public search and regional browsing over the complete corpus, and a voluntary contribution page (`/donate`) without restricting read access.\n\nIn January 2026, Archangel Laboratories migrated the system from multi-page static HTML and an experimental relational prototype to a **zero-database React 19 and TypeScript single-page application** paired with a **Git-backed Markdown editor** running on Cloudflare Pages and Workers. The compiled index supports **0.62 ms median client-side filtering**, ships a **75.48 KB gzipped** entry JavaScript bundle, and preserves the author's **57,282 lines** of Markdown source files without lossy schema normalization.\n\n---\n\n## 1. Domain Constraints and Information Architecture\n\n### 1.1 Source Authority and Retrieval Requirements\n\nTwo constraints govern the architecture:\n\n1. **Authoritative Plain-Text Corpus:** The compiler of the archive recorded entries over two decades in structured Markdown files containing parenthetical provenance notes, multilingual variants, and uncertainty markers. Storing the corpus exclusively in a relational database or enforcing fixed column constraints would discard unstructured historical qualifiers and require database administration. The 19 regional Markdown files in Git therefore remain the single authoritative source; all search indices are derived artifacts generated at build time.\n2. **Dual Retrieval Modes:** Existing hagiographical references (such as *Butler's Lives of the Saints*, Wikipedia, and *CatholicSaints.info*) index records alphabetically by person. That organization supports biographical lookup when a figure's name is known, whereas route-based geographic lookup requires indexing by country, administrative division, municipality, and ecclesiastical site. Conversely, prosopographical research — the analysis of historical populations through shared biographical attributes — requires filtering across canonical status (*Servant of God*, *Venerable*, *Blessed*, *Saint*), religious order post-nominals (`OFM`, `OSB`, `SJ`, `O.Cart.`), feast or death dates (*dies natalis*), and relic versus bodily interment.\n\n### 1.2 Four-Tier Taxonomy and Access Paths\n\nA single four-tier geographic-hagiographical taxonomy feeds both entity-first search and geographic browsing:\n\n```mermaid\nflowchart LR\n    subgraph Source[\"Canonical Markdown Corpus (19 Regional Files · 57,282 Lines)\"]\n        direction TB\n        L1[\"Tier 1: Region or Country (# H1)\"]\n        L2[\"Tier 2: Municipality and Administrative Unit (Alphabetical)\"]\n        L3[\"Tier 3: Church, Shrine, Cemetery, or '???' (- List Item)\"]\n        L4[\"Tier 4: Figure Record (Nested Item: Rank, Name, Order, Role, Date, Provenance)\"]\n        L1 --> L2 --> L3 --> L4\n    end\n\n    subgraph Access[\"Public Retrieval Interfaces\"]\n        direction TB\n        P1[\"Entity-First Faceted Search (/saints and ⌘K Dialog)<br/>Text query + Continent → Country cascading filters\"]\n        P2[\"Geographic Gazetteer (/regions)<br/>Alphabetical municipalities + generated country anchor index\"]\n    end\n\n    subgraph Maintenance[\"Editorial Revision Cycle\"]\n        direction TB\n        C1[\"Public Correction Submissions (/contact → Formspree)\"]\n        C2[\"Authenticated Markdown Editor (/admin → GitHub OAuth)\"]\n    end\n\n    Source -->|\"Build-Time JSON Compiler\"| P1\n    Source -->|\"On-Demand Markdown Fetch + Marked\"| P2\n    C1 --> C2 -->|\"Atomic Git Commit\"| Source\n```\n\nThree interface mechanisms implement this taxonomy:\n- **Regional Partitioning and Generated Anchor Indices:** High-volume countries (Italy, Spain, France, Germany, Great Britain) occupy dedicated Markdown files. Lower-volume territories are grouped into multi-country regional files (*Eastern Europe*, *Latin America*, *Oceania*) for which `buildToc` in [RegionsPage.tsx](https://github.com/ryanrclewis/saintstombs/blob/main/src/pages/RegionsPage.tsx#L34-L42) generates an in-page country anchor directory at render time.\n- **Global Search Dialog (`⌘K` / `Ctrl+K`):** [GlobalSearchModal.tsx](https://github.com/ryanrclewis/saintstombs/blob/main/src/components/GlobalSearchModal.tsx) loads on demand over any route while preserving the underlying document scroll offset.\n- **Computed Liturgical Color Themes:** [liturgicalTheme.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/utils/liturgicalTheme.ts) executes the Meeus/Jones/Butcher Gregorian Easter algorithm (*computus*) in the browser to assign CSS custom properties (`data-liturgical-color`) according to the Roman liturgical calendar: Green for Ordinary Time, Purple for Advent and Lent, White for Christmas, the Paschal Triduum, and Easter, Red for Palm Sunday and Pentecost, and Rose for Gaudete and Laetare Sundays. Automatic date transitions occur at local midnight; manual overrides persist in `localStorage`.\n\n### 1.3 System Scope by Discipline\n\n| Discipline | Delivered Components |\n| --- | --- |\n| **Information Architecture** | Four-tier gazetteer grammar, dual entity/geographic navigation, 24-record paginated result windowing, public correction submission form (`/contact`), and voluntary contribution route (`/donate`). |\n| **Interface and Accessibility** | CSS custom-property color tokens across five liturgical palettes, `Texturina` serif headings, keyboard skip-navigation link, focus-trapped modal dialog, `aria-live` result announcements, and responsive navigation drawer. |\n| **Frontend Engineering** | Migration from multi-page HTML/JavaScript to React 19, TypeScript 5.9, and Vite 8; route-level code splitting; `useDeferredValue` query scheduling; `Intl.Collator` diacritic-insensitive sorting. |\n| **Edge and Editorial Systems** | Cloudflare Pages Worker ([worker/index.ts](https://github.com/ryanrclewis/saintstombs/blob/main/worker/index.ts)) implementing GitHub OAuth 2.0 exchange, `HttpOnly` session cookies, repository push-permission verification, and blob-SHA optimistic concurrency; bidirectional Markdown parser and serializer ([regionsParser.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/utils/regionsParser.ts), [regionsSerializer.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/utils/regionsSerializer.ts)). |\n| **Build and Verification Pipeline** | Markdown-to-JSON index compiler ([build-saints-index.mjs](https://github.com/ryanrclewis/saintstombs/blob/main/scripts/build-saints-index.mjs)), round-trip serialization verification script ([test-roundtrip.mjs](https://github.com/ryanrclewis/saintstombs/blob/main/scripts/test-roundtrip.mjs)), and Wrangler deployment configuration. |\n\n---\n\n## 2. Technical Architecture and Engineering Decisions\n\n### 2.1 System Architecture Diagram\n\n```mermaid\nflowchart TD\n    subgraph Editorial[\"Editorial Layer\"]\n        Editor[\"/admin Structured Markdown Editor<br/>(Form View ⇄ Raw Markdown)\"]\n        LocalMiddleware[\"Local Development Middleware<br/>(vite.config.ts /api/admin)<br/>Filesystem Write + Index Rebuild\"]\n        EdgeWorker[\"Cloudflare Pages Worker<br/>(dist/_worker.js · 2.27 KB gzip)<br/>GitHub OAuth + Permission Check\"]\n        GitHub[\"GitHub Repository (main)<br/>content/saints/regions/*.md\"]\n    end\n\n    subgraph Pipeline[\"Build Pipeline (npm run build)\"]\n        Indexer[\"scripts/build-saints-index.mjs<br/>gray-matter + Gazetteer Parser\"]\n        StaticJson[\"Static Search Artifacts<br/>saints.json (404.3 KB brotli / 661.7 KB gzip)<br/>filters.json (0.96 KB gzip)\"]\n        ViteBuild[\"tsc -b + Vite 8 Code-Split Build<br/>Entry JS: 75.48 KB gzip · CSS: 5.28 KB gzip\"]\n        WorkerBundle[\"esbuild ESM Neutral Bundle<br/>worker/index.ts → dist/_worker.js\"]\n    end\n\n    subgraph Runtime[\"Cloudflare Edge and Browser Runtime\"]\n        Cdn[\"Cloudflare Pages Static CDN<br/>Hashed /assets/* + /data/* + /regions/*\"]\n        Client[\"React 19 Client<br/>Singleton Fetch Promise + useDeferredValue\"]\n        SearchInterface[\"/saints and ⌘K Search Dialog<br/>0.62 ms Median Filter · 24-Record Window\"]\n        GazetteerInterface[\"/regions Gazetteer<br/>Lazy Marked Renderer + Anchor Index\"]\n    end\n\n    Editor -->|\"Production: PUT + Blob SHA\"| EdgeWorker\n    Editor -->|\"Development: PUT\"| LocalMiddleware\n    EdgeWorker -->|\"GitHub Contents API Commit\"| GitHub\n    GitHub -->|\"Build Trigger\"| Indexer\n    Indexer --> StaticJson --> ViteBuild --> Cdn\n    WorkerBundle --> Cdn\n    Cdn --> Client\n    Client --> SearchInterface\n    Client --> GazetteerInterface\n```\n\n### 2.2 Architectural Comparisons and Boundary Conditions\n\n#### 1. Build-Time Static JSON Index vs. Cloudflare D1 SQLite FTS5\nAn earlier prototype ([content/source-repo/workers/search/schema.sql](https://github.com/ryanrclewis/saintstombs/blob/main/content/source-repo/workers/search/schema.sql)) implemented server-side search on Cloudflare D1 using SQLite FTS5 virtual tables. That prototype exhibited two operational defects:\n- **Synchronization Divergence:** Every Markdown revision required executing `node populate.js > /tmp/seed.sql` and applying remote D1 migrations; until manual re-seeding completed, search results diverged from the Git corpus.\n- **Network Round-Trip Dependency:** Each query incurred Worker invocation, CORS preflight, and D1 execution latency, and failed entirely when cellular connectivity dropped.\n\nIn the deployed architecture, [build-saints-index.mjs](https://github.com/ryanrclewis/saintstombs/blob/main/scripts/build-saints-index.mjs) compiles all 19 Markdown files during `prebuild` into `saints.json` and `filters.json`. In the browser, [useSaintSearch.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/hooks/useSaintSearch.ts) caches a module-scoped `dataPromise`, precomputes a lowercase `normalizedSearchText` string per record, sorts names via `Intl.Collator`, and schedules filtering through React 19 `useDeferredValue`.\n\n| Dimension | Superseded D1 + FTS5 Prototype | Deployed Static Index + Client Filtering |\n| --- | --- | --- |\n| **Corpus Synchronization** | Manual asynchronous re-seeding (`populate.js`) | Deterministic regeneration on every `prebuild` |\n| **Per-Query Latency (Post-Load)** | Network round-trip + Worker + D1 (~40 to 250 ms) | **0.62 ms p50 / 1.42 ms p99** in-memory scan |\n| **Offline Operation** | Fails without network connectivity | Operates offline after initial `saints.json` transfer |\n| **Initial Data Transfer** | ~5 to 20 KB per query response | `661.7 KB` gzip / `404.3 KB` brotli single transfer |\n| **Scale Boundary** | Millions of rows | ~30,000 to 50,000 records; larger corpora require continental sharding or a Web Worker inverted index |\n\n#### 2. Domain-Specific Markdown Parser and Serializer vs. Decap CMS\nAn earlier configuration used Decap CMS ([content/source-repo/admin/config.yml](https://github.com/ryanrclewis/saintstombs/blob/main/content/source-repo/admin/config.yml)). Loading a 15,505-line file such as [italy.md](https://github.com/ryanrclewis/saintstombs/blob/main/content/saints/regions/italy.md) into Decap's generic WYSIWYG editor altered nested list indentation, stripped parenthetical annotations, and degraded DOM responsiveness.\n\nThe deployed [StructuredEditor.tsx](https://github.com/ryanrclewis/saintstombs/blob/main/src/components/StructuredEditor/StructuredEditor.tsx) pairs with [regionsParser.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/utils/regionsParser.ts) and [regionsSerializer.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/utils/regionsSerializer.ts):\n- **Lossless Raw-Line Fallback:** Any line that does not match the structured record grammar is retained verbatim in a `rawLine` property and emitted unchanged during serialization.\n- **GitHub OAuth and Optimistic Concurrency:** [worker/index.ts](https://github.com/ryanrclewis/saintstombs/blob/main/worker/index.ts) exchanges the OAuth authorization code server-side, verifies `repoData.permissions.push === true` before issuing an 8-hour `HttpOnly; Secure; SameSite=Lax` cookie, and requires the current Git blob `sha` on every `PUT /api/admin/regions/:file` request so concurrent edits are rejected rather than overwritten.\n- **Local Filesystem Parity:** [vite.config.ts](https://github.com/ryanrclewis/saintstombs/blob/main/vite.config.ts#L20-L88) mounts an `adminApiPlugin()` middleware exposing the identical `/api/admin/regions` contract against local files and re-running `build-saints-index.mjs` on write.\n\n#### 3. Client-Rendered Single-Page Application vs. Pre-Rendered HTML\n- **State Retention:** Retaining the application in a single browser document keeps the parsed 14,290-record index resident in memory across route transitions between `/saints`, `/regions`, and `/about`.\n- **Bundle Partitioning:** Secondary routes (`SearchPage`, `RegionsPage`, `AdminPage`, `AboutPage`, `ContactPage`, `DonatePage`) and `GlobalSearchModal` load via `React.lazy()`. The `marked` parser (`11.69 KB` gzip) is isolated in a separate chunk and is not downloaded on `/home` or `/saints`.\n- **Search-Engine Indexing Limitation:** Client-side routing updates `document.title` and `<meta name=\"description\">` in [App.tsx](https://github.com/ryanrclewis/saintstombs/blob/main/src/App.tsx#L159-L168), supplemented by static Open Graph metadata in [index.html](https://github.com/ryanrclewis/saintstombs/blob/main/index.html) and [robots.txt](https://github.com/ryanrclewis/saintstombs/blob/main/public/robots.txt). Crawlers that do not execute JavaScript index top-level metadata only; indexing individual municipality or shrine headings requires build-time static HTML generation per region.\n\n#### 4. Build Sequence and HTTP Caching\nThe build script in [package.json](https://github.com/ryanrclewis/saintstombs/blob/main/package.json#L6-L16) executes five deterministic steps:\n1. `node scripts/build-saints-index.mjs` generates `public/data/saints.json` and `public/data/filters.json`, and copies `content/saints/regions/*.md` into `public/regions/`.\n2. `tsc -b` type-checks application and Node configurations.\n3. `vite build` emits content-hashed JavaScript and CSS bundles under `dist/assets/`.\n4. `esbuild worker/index.ts --bundle --format=esm --platform=neutral --target=esnext --outfile=dist/_worker.js` compiles the `2.27 KB` gzipped Worker.\n5. `wrangler pages deploy dist --project-name saintstombs --branch main` deploys static assets and `_worker.js`.\n\nContent-hashed bundles under `dist/assets/` support immutable caching. Unhashed data paths (`/data/saints.json` and `/regions/*.md`) require conditional HTTP `304` ETag revalidation on repeat visits until content-hashed data manifests are introduced.\n\n---\n\n## 3. Verified Corpus Scale, Performance, and Audit Measurements\n\nAll measurements below were recorded from the compiled `dist/` artifacts and a local Chromium instance at `1440×900`. External production telemetry not stored in the repository is marked unmeasured.\n\n### 3.1 Corpus Scale (`public/data/` and `content/saints/regions/`)\n\n| Metric | Measured Value | Notes |\n| --- | --- | --- |\n| **Indexed Figure Records (`saints.json`)** | **14,290** | Base-36 identifiers (`s1` through `sb0y`); `15,910` total lines parsed by `test-roundtrip.mjs` |\n| **Countries and Territories** | **138** | Spanning **6** inhabited continents (`filters.json`: `0.96 KB` gzip) |\n| **Distinct Municipalities and Shrines** | **5,824** | Distinct `country + city_or_region` nodes and ecclesiastical site list items |\n| **Regional Markdown Files** | **19 files** | **57,282 lines** (`1.60 MB` raw Markdown); largest file: `italy.md` (`15,505` lines, `396 KB`) |\n| **Continental Distribution** | Europe: **11,848** (82.9%) | Asia: **1,031** · South America: **538** · North America: **521** · Africa: **342** · Oceania: **10** |\n| **Canonical Rank Distribution** | Saints: **7,778** · Blesseds: **4,574** | Servants of God: **1,458** · Venerables: **748** |\n| **Annotation Counts** | **10,718** feast/death dates | **1,692** order post-nominals · **4,174** provenance/alias notes · **1,560** `???` uncertainty markers · **835** relic notes |\n\n### 3.2 Bundle Sizes and Latency Benchmarks\n\n| Metric | Measured Value | Measurement Method |\n| --- | --- | --- |\n| **Entry JavaScript (`index-*.js`)** | **75.48 KB** gzip (`238.48 KB` raw) | `zlib.gzipSync` over `dist/assets/` |\n| **Main Stylesheet (`index-*.css`)** | **5.28 KB** gzip (`22.33 KB` raw) | Includes 5 liturgical palettes and responsive rules |\n| **Cloudflare Worker (`_worker.js`)** | **2.27 KB** gzip (`7.38 KB` raw) | Bundled ESM output of `worker/index.ts` |\n| **Lazy Route Chunks** | `0.44` to `5.03 KB` gzip | `SearchPage` 1.25 KB · `RegionsPage` 1.40 KB · `GlobalSearchModal` 1.43 KB · `AdminPage` 5.03 KB · `marked` 11.69 KB |\n| **Search Index (`saints.json`)** | **404.3 KB** brotli / **661.7 KB** gzip | `3.22 MB` raw JSON; fetched once per session |\n| **Index Normalization Time** | **3.17 ms** | Constructing `normalizedSearchText` across 14,290 records in V8 |\n| **In-Memory Filter Latency (750 runs)** | **0.62 ms** p50 · **1.27 ms** p95 · **1.42 ms** p99 | `useSaintSearch` predicate across 15 queries × 50 iterations |\n| **End-to-End DOM Update Latency** | **159 to 308 ms** (1 filter) · **356 ms** (3 filters) | Chromium Playwright wall-clock from `fill()` to `[role=\"status\"]` mutation on `/saints` |\n| **Local Navigation Timing (`1440×900`)** | `/home`: **55 ms** DCL / **180 ms** Load<br/>`/saints`: **42 ms** DCL / **170 ms** Load | Chromium navigation against local `vite preview` server |\n\n### 3.3 Accessibility Inspection and Unmeasured Production Metrics\n\n| Dimension | Verified Status | Verification Source and Limitations |\n| --- | --- | --- |\n| **DOM Accessibility (`/home`, `/saints`, `/regions`)** | **3/3** `<label for>` bindings on `/saints`; **1/1** in modal; **6/6** hero image `alt` attributes; `<header>`, `<nav aria-label=\"Primary\">`, `<main id=\"main-content\">`, `<footer>`, `.skip-link`, `aria-live=\"polite\"`, `aria-modal=\"true\"`, and `Escape` focus restoration | Verified against `dist/` in Chromium DOM and keyboard traversal |\n| **Production Lighthouse Scores (`saintstombs.com`)** | Unmeasured in repository | External Lighthouse and Chrome UX Report telemetry are not stored in version control |\n| **Production Visitor Volume** | Unmeasured in repository | Cloudflare Web Analytics logs are private to the deployment account and omitted from version control |\n\n---\n\n## 4. Corpus Grammar and Representation of Historical Uncertainty\n\n### 4.1 Record Grammar ([regionsModel.ts](https://github.com/ryanrclewis/saintstombs/blob/main/src/utils/regionsModel.ts))\n\n```text\n<Municipality>, <Province or County>, <Region or State> [(optional distance reference)]\n\n- <Ecclesiastical Site: Basilica / Cathedral / Church / Abbey / Cemetery / \"???\"> [(street address)]\n\n  - <Canonical Title> <Name> [(née <Birth Name> | aka <Variant> | <Native Script>)], <Religious Institute>, <Role>, <Feast Date (M/D) | d. M/D/YYYY> (<Relic or Provenance Note>)\n```\n\nRepresentative records from [italy.md](https://github.com/ryanrclewis/saintstombs/blob/main/content/saints/regions/italy.md):\n- **Multilingual Appellations and Partial Relics:** `Bl. Gabriele (née Giovanni Stefano) Allegra (雷永明), OFM, 1/26 (relics only)` encodes canonical title, birth name, Chinese script name, Order of Friars Minor post-nominal, liturgical feast date, and partial-relic status.\n- **Unbeatified Causes (*Dies Natalis*):** `Servant of God Rossella Petrellese, laywoman, d. 9/18/1994` records a death date (`d.`) where no liturgical feast date is assigned.\n- **Geographic Disambiguation:** `Affi, Province of Verona, Veneto region (120 kilometres [75 mi] west of Venice and about 20 kilometres [12 mi] northwest of Verona)` locates smaller communes relative to major municipalities.\n\n### 4.2 Uncertainty and Provenance Conventions\n\n1. **Unknown Site Marker (`???`, 1,560 occurrences):** Documented on `/about` to denote either (a) a recorded place of death with no extant grave (for example, martyrs cremated at Dachau or Auschwitz, or ruined sites near Aleppo) or (b) a municipal attribution lacking verified church-level documentation (for example, `possibly at Parrocchia di San Pietro` or `body never found` for Bl. Karl Serreqi, OFM, in Albania).\n2. **Relic and Translation Qualifiers (835 occurrences):** Parenthetical qualifiers distinguish primary tombs from secondary reliquaries (`(relics only)`, `(reliquary bust in the Cappella Reale)`) and record historical transfers (`(from Lindisfarne)`, `(from Iona)`).\n3. **Secondary-Source Scope:** The corpus embeds **73 archival URLs** and inline citations (`santiebeati.it`, Vatican Dicastery for the Causes of Saints records, regional shrine surveys, and Wikipedia cross-references). `/about` states that the gazetteer is a secondary synthesis and does not guarantee current physical access to listed chapels or monasteries.\n4. **Revision Auditability:** Public corrections submitted via `/contact` are reviewed and committed through `/admin` as author-attributed Git commits on `main`, preserving line-level revision history (`git log`, `git blame`).\n\n---\n\n## 5. Rendered Interface Views\n\nAll four captures below were recorded from the compiled `dist/` build in Chromium at `1440×900`.\n\n### 5.1 Initial View, Skip-Navigation Control, and Action Bar\nPressing `Tab` on initial load reveals the high-contrast **Skip to main content** link (`.skip-link:focus`) at `(0, 0)` targeting `<main id=\"main-content\">`. The card stack exposes `role=\"button\"` and `tabIndex={0}` for `Enter` and `Space` activation alongside the Quick Search (`⌘K`) and Liturgical Theme controls.\n\n![Initial view with focused Skip to main content link, interactive St. Peter card stack, and bottom-right search and liturgical controls](/projects/saintstombs/initial_view_skip_navigation.png)\n\n### 5.2 Faceted Search and Cascading Geographic Filters (`/saints`)\nSelecting `Continent: Europe`, `Country: Italy`, and query `\"Assisi\"` narrows the 14,290-record index to **19 matching records**, with explicit `<label for>` bindings and a `role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"` count (`Showing 19 of 19 saints`).\n\n![Faceted search on /saints filtering Europe, Italy, and Assisi with 19 matching records and visible focus outline](/projects/saintstombs/faceted_search_interface.png)\n\n### 5.3 Global Search Dialog (`⌘K`)\n[GlobalSearchModal.tsx](https://github.com/ryanrclewis/saintstombs/blob/main/src/components/GlobalSearchModal.tsx) implements `role=\"dialog\"`, `aria-modal=\"true\"`, `aria-labelledby=\"global-search-title\"`, initial focus on `#global-query`, cyclic `Tab` / `Shift+Tab` focus containment, live result counts (`237 saints found` for `\"Francis\"`), and `Escape` focus restoration.\n\n![Global search dialog displaying 237 matching records for query Francis](/projects/saintstombs/global_search_dialog.png)\n\n### 5.4 Regional Gazetteer and Country Anchor Directory (`/regions`)\nSelecting **Eastern Europe** fetches `eastern-europe.md` on demand, assigns deterministic heading IDs via a custom `marked.Renderer()`, and renders a 30-country anchor bar above the text, including the Albania hierarchy (`Burreli/Burrel, Mat municipality, Dibër County` → `???` → `Bl. Karl (née Ndue) Serreqi, OFM, priest/martyr, 4/4 (body never found)`).\n\n![Regional gazetteer displaying Eastern Europe with generated 30-country anchor bar and hierarchical Albania record](/projects/saintstombs/regional_gazetteer_interface.png)\n\n---\n\n## 6. Planned Extensions\n\n1. **Content-Hashed Data Manifests:** Emit hashed filenames (`saints.<hash>.json`) referenced by a build manifest to eliminate conditional ETag revalidation requests on repeat sessions.\n2. **Pre-Rendered Regional HTML:** Generate build-time static HTML snapshots for regional routes so non-JavaScript crawlers index individual municipalities and ecclesiastical sites.\n3. **Linked Open Data Exports:** Map municipalities to GeoNames and Pleiades URIs, map figures to Wikidata QIDs and *Bibliotheca Hagiographica Latina* (BHL) identifiers, and export GeoJSON and BibTeX/CSL-JSON datasets from the `RegionDocument` abstract syntax tree.\n"
+  },
+  {
+    "identifier": "heirloom",
+    "category": "custom",
+    "name": "Heirloom",
+    "symbol": "🕰️",
+    "systemType": "Apple Multiplatform Application",
+    "operationalStatus": "IN DEVELOPMENT",
+    "summary": "A local-first native application for iOS, iPadOS, macOS, and visionOS that records individuals, typed kinship edges, and family archives.",
+    "description": "A local-first native multiplatform application (iOS 17, iPadOS 17, macOS 14, visionOS 1) for recording individuals, typed kinship relationships, and family archives without recurring server infrastructure or third-party data custody. Migrated from a Next.js and Supabase prototype to SwiftUI, SwiftData, private CloudKit storage, and a zero-dependency 120 Hz spatial canvas.",
+    "organizations": [
+      {
+        "name": "Independent",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "the human heart"
+      },
+      {
+        "name": "our posterity"
+      },
+      {
+        "name": "hope"
+      }
+    ],
+    "capabilities": [
+      "Single multiplatform target (iOS 17, iPadOS 17, macOS 14, visionOS 1) in 22 Swift files (1,913 LOC) with zero third-party dependencies",
+      "On-device SwiftData persistence synchronized with CloudKit Private Database and local SQLite fallback when iCloud entitlements are absent",
+      "Hybrid immediate/retained SwiftUI Canvas with ephemeral 120 Hz drag state, level-of-detail grid culling, and cycle-safe O(V + E) generational seeding",
+      "Split-authority bidirectional Apple Contacts synchronization (CNContactStore) preserving non-kinship relation labels",
+      "CKShare-ready FamilyArchive root aggregate and TEI-XML/CIDOC-CRM-aligned schema with deferred declarations for events, objects, media, and oral histories"
+    ],
+    "unpublished": false,
+    "caseStudy": "# Heirloom: Local-First Spatial Kinship and Family Archive Specification\n\n**Technical specification and architectural audit of a multiplatform SwiftData, CloudKit, and CoreGraphics kinship archive**\n\n| Attribute | Specification |\n| :--- | :--- |\n| **Platform Targets** | Single multiplatform target: iOS 17, iPadOS 17, macOS 14, visionOS 1 (`project.yml`) |\n| **Technology Stack** | SwiftUI, SwiftData, CloudKit (`NSPersistentCloudKitContainer`), Contacts (`CNContactStore`), PhotosUI, CoreGraphics |\n| **Codebase Size** | **22 Swift source files, 1,913 lines of code, 0 third-party dependencies** |\n| **Architecture History** | Migrated from a centralized Next.js and Supabase prototype (`main` branch) to a local-first native Apple application (`native-apple-app` branch) |\n| **Repository** | [github.com/ryanrclewis/heirloom](https://github.com/ryanrclewis/heirloom) *(private repository; diagrams and interface renderings below are generated deterministically from source geometry)* |\n\n---\n\n## 1. System Scope and Problem Statement\n\n**Heirloom** is a native multiplatform application for personal and family archiving across iOS 17, iPadOS 17, macOS 14, and visionOS 1. The implemented v1 schema records individuals (`Person`), typed directed kinship edges (`Relationship`), and archive root containers (`FamilyArchive`), with deferred model declarations (`DeferredModels.swift`) reserved for historical events, physical objects, digitized media, and oral histories.\n\nThe architecture addresses two failure modes observed in web-hosted genealogical and prosopographical tools:\n\n1. **Persistence Longevity Without Recurring Server Infrastructure:** Web applications backed by hosted relational databases (such as Supabase or managed PostgreSQL) cease to function when hosting subscriptions lapse, grant funding expires, or service providers alter pricing. Heirloom stores records locally in on-device SQLite via SwiftData and synchronizes through the user's private iCloud database (`NSPersistentCloudKitContainer`). No application server, custom authentication table, or recurring hosting fee exists in the runtime path, and all read and write operations function offline.\n2. **Manual Spatial Arrangement at 120 Hz Refresh Rates:** Purely algorithmic graph layouts (such as layered Sugiyama or force-directed layouts) recompute node coordinates globally when edges change, overwriting manual spatial grouping. Conversely, mutating persistent model coordinates on every drag frame triggers SQLite writes and CloudKit export notifications at up to 120 Hz. Heirloom separates invariant world-space coordinates from viewport transforms, seeds unplaced nodes once via a cycle-safe `O(V + E)` depth-first search, and holds active drag translations in ephemeral view state until gesture completion.\n\n> [!NOTE]\n> **Alignment with Cultural Heritage Data Standards:** The data model parallels TEI-XML (`<listPerson>`, `<listRelation>`) and CIDOC-CRM conventions by representing kinship as reified directed edges rather than fixed nuclear-family slots, formatting four partial-date uncertainty states, storing birth and married surnames (`maidenName`, `middleName`), and reserving typed entities in `DeferredModels.swift` for primary-source media (`MediaItem`), physical provenance (`Heirloom`), dated occurrences (`Event`), and narrative testimony (`Story`).\n\n---\n\n## 2. Deterministic Interface Renderings\n\nBecause the source repository is private and headless CI environments do not run interactive Xcode Simulators, the two figures below were rendered deterministically from the SwiftUI view geometry, the `SampleData` seed graph (`SampleData.swift`), the `TreeLayout` coordinate equations (`TreeLayout.swift`), the `EdgesCanvas` cubic Bézier control points (`EdgesCanvas.swift`), and the `#996F5A` sepia `AccentColor` (`Contents.json`).\n\n![Heirloom spatial kinship canvas rendered from SampleData and TreeLayout geometry](/projects/heirloom/heirloom_canvas_preview.png)\n\n- **Spatial Canvas (`FamilyTreeView.swift`):** Displays a three-generation sample graph (*The Lewis Family*) seeded by `TreeLayout` with manual coordinate adjustment (*Anna Lewis* displaced to custom `(positionX, positionY)` coordinates). Stroke encoding distinguishes relationship kinds: solid secondary cubic Bézier curves for parent-child edges, pink dashed curves for spouses, and blue dotted curves for siblings.\n\n![Heirloom iOS modal sheets for PersonDetailView, PersonEditView, and ContactPickerView](/projects/heirloom/heirloom_mobile_flows.png)\n\n- **Inspection, Editing, and Address-Book Sheets:** `PersonDetailView.swift` projects directed graph edges into subject-relative kinship labels via `Person.connections()`. `PersonEditView.swift` edits biographical fields, and `ContactPickerView.swift` provides a single SwiftUI search sheet shared across iOS, iPadOS, macOS, and visionOS.\n\n---\n\n## 3. Migration from Web Prototype (v0) to Native Architecture (v1)\n\n### 3.1 System Architecture Overview\n\n![Heirloom Native Multiplatform System Architecture Diagram](/projects/heirloom/heirloom_architecture_diagram.png)\n\n### 3.2 Rationale for Replacing Next.js + Supabase\n\nThe initial prototype (`v0`) used Next.js, Supabase PostgreSQL, server authentication, and electronic-mail invitations. Four structural limitations motivated the native rewrite (`v1`):\n\n1. **Elimination of Hosted Infrastructure:** Multi-tenant PostgreSQL, authentication services, and object storage require continuous operational funding and maintenance.\n2. **Custody of Biographical Records:** Storing portraits and birth dates of living relatives on a third-party database introduces institutional custody risk; CloudKit Private Database restricts storage to the user's iCloud account and eliminates custom `profiles` and `invitations` tables.\n3. **System Contacts Access:** Browser sandboxes cannot read from or write kinship relations back to the operating system address book (`CNContactStore`).\n4. **Direct Graphics and Gesture Pipeline:** SwiftUI and CoreGraphics `Canvas` process touch, trackpad, and visionOS spatial gestures without HTML DOM layout recalculation.\n\n### 3.3 Schema Mapping (`v0` → `v1`)\n\n| Superseded Supabase Table (`v0`) | SwiftData `@Model` (`v1`) | Implementation Status and Schema Notes |\n| :--- | :--- | :--- |\n| `family_members` | `Person` | Implemented; adds `contactIdentifier`, world-space `(positionX, positionY)`, and `@Attribute(.externalStorage)` portrait data (`CKAsset`). |\n| `relationships` | `Relationship` | Implemented; stored as an explicit directed edge (`person1 → person2`) with `kindRaw`. |\n| *(implicit tenant)* | `FamilyArchive` | Implemented single root aggregate; cascades deletions and prepares record-zone hierarchy for `CKShare`. |\n| `timeline_events` / `event_people` | `Event` (`DeferredModels.swift`) | Deferred schema stub; declares many-to-many historical events with `eventType` and `location`. |\n| `objects` | `Heirloom` (`DeferredModels.swift`) | Deferred schema stub; declares physical provenance fields (`countryOfOrigin`, `manufacturer`, `dateReceived`, `originalOwner`). |\n| `media` | `MediaItem` (`DeferredModels.swift`) | Deferred schema stub; declares primary-source media backed by `CKAsset` external storage. |\n| `member_stories` | `Story` (`DeferredModels.swift`) | Deferred schema stub; declares prompted oral-history entries. |\n| `profiles` / `auth` / `invitations` | *Removed* | Superseded by iCloud account identity; multi-user sharing is deferred to `CKShare`. |\n\n---\n\n## 4. Data Model and CloudKit Persistence Constraints\n\n### 4.1 Entity-Relationship Diagram\n\n```mermaid\nerDiagram\n    FAMILY_ARCHIVE ||--o{ PERSON : \"owns (cascade)\"\n    FAMILY_ARCHIVE ||--o{ RELATIONSHIP : \"owns (cascade)\"\n    PERSON ||--o{ RELATIONSHIP : \"outgoing (person1)\"\n    PERSON ||--o{ RELATIONSHIP : \"incoming (person2)\"\n    FAMILY_ARCHIVE ||..o{ EVENT : \"deferred\"\n    FAMILY_ARCHIVE ||..o{ HEIRLOOM_OBJECT : \"deferred\"\n    PERSON ||..o{ MEDIA_ITEM : \"deferred\"\n    PERSON ||..o{ STORY : \"deferred\"\n\n    FAMILY_ARCHIVE {\n        UUID uuid\n        String title\n        Date createdAt\n    }\n\n    PERSON {\n        UUID uuid\n        String firstName\n        String middleName\n        String lastName\n        String maidenName\n        Date birthDate\n        Date deathDate\n        Bool isLiving\n        String genderRaw\n        Data avatar_CKAsset\n        String contactIdentifier\n        Double positionX\n        Double positionY\n    }\n\n    RELATIONSHIP {\n        UUID uuid\n        String kindRaw\n        Date createdAt\n    }\n```\n\n### 4.2 Persistence Invariants\n\n1. **CloudKit Record-Zone Compatibility:** `NSPersistentCloudKitContainer` rejects schemas that violate distributed record-zone constraints. `FamilyArchive.swift`, `Person.swift`, and `Relationship.swift` satisfy four invariants:\n   - **Absence of `@Attribute(.unique)`:** Distributed offline stores cannot enforce atomic uniqueness; each entity stores an explicit `uuid: UUID` distinct from the store-local `PersistentIdentifier`.\n   - **Optional or Defaulted Properties and Explicit Inverses:** Every relationship is optional and declares explicit inverse keypaths (`@Relationship(inverse: \\Relationship.person1)` and `person2`).\n   - **Raw-String Enumeration Storage (`genderRaw`, `kindRaw`):** Domain enumerations in `Enums.swift` serialize as `String` attributes with total fallback decoding (`Gender(rawValue: genderRaw) ?? .unspecified`).\n   - **External Binary Storage (`@Attribute(.externalStorage)`):** Portrait buffers (`Person.avatar: Data?`) are stored outside SQLite table rows and map to `CKAsset` records in CloudKit.\n2. **Single Root Aggregate (`FamilyArchive`):** Owning all `Person` and `Relationship` records under one `FamilyArchive` root enables future attachment of a single `CKShare` record without schema migration.\n3. **Perspective-Projected Directed Edges:** Kinship is stored once per pair as a directed edge (`person1 → person2`). `Person.connections()` in `PersonRelationships.swift` traverses `outgoingRelationships` and `incomingRelationships` to compute subject-relative labels: when `self == person1` and `kind == .parent`, the counterpart projects as `.child`; when `self == person2`, the counterpart projects as `.parent`. `AddRelationshipView.swift` normalizes inverse user selections into canonical `.parent` edges on insertion.\n4. **Three-Mode Container Initialization:** `ModelContainer+Heirloom.swift` attempts CloudKit initialization (`.automatic`) first; when iCloud entitlements are absent (unsigned local builds or continuous-integration runners), initialization falls back to local SQLite (`.none`). An in-memory `.preview` container loads `SampleData.swift` for deterministic previews.\n5. **Partial-Date Lifespan Formatting:** `Person.lifespan` (`Person.swift`) formats all combinations of optional `birthDate`, optional `deathDate`, and `isLiving`: `\"1942 – 2009\"`, `\"b. 1942\"`, `\"1942 – ?\"`, `\"? – 2009\"`, or `\"\"`.\n\n---\n\n## 5. Spatial Canvas and Graph Layout Engine\n\n### 5.1 Hybrid Immediate and Retained Rendering Pipeline\n\n```mermaid\nflowchart LR\n    subgraph State[\"Persistent and Ephemeral State\"]\n        SD[\"SwiftData @Query<br/>(people, relationships)\"]\n        VP[\"Viewport @State<br/>(scale, offset)\"]\n        DR[\"Ephemeral @State<br/>nodeDrag (translation)\"]\n    end\n\n    subgraph Seed[\"Layout Seeding\"]\n        TL[\"TreeLayout.layout()<br/>O(V+E) Cycle-Safe DFS\"]\n    end\n\n    subgraph Transform[\"Coordinate Projection\"]\n        CT[\"CanvasTransform<br/>screen = world * scale + offset\"]\n    end\n\n    subgraph Render[\"ZStack Layers\"]\n        BG[\"GridBackground<br/>Immediate Canvas (step > 8pt)\"]\n        EC[\"EdgesCanvas<br/>Immediate Canvas (Cubic Béziers)\"]\n        NV[\"PersonNodeView<br/>Retained SwiftUI Cards\"]\n    end\n\n    SD -->|\"Nodes with nil coordinates\"| TL\n    TL -->|\"Initial (positionX, positionY)\"| SD\n    SD --> CT\n    VP --> CT\n    DR -->|\"Live Δ / scale (0 DB writes)\"| EC\n    DR -->|\"Live screen Δ (120 Hz)\"| NV\n    CT --> BG\n    CT --> EC\n    CT --> NV\n    DR -->|\".onEnded commit\"| SD\n```\n\n### 5.2 Rendering and Interaction Mechanics\n\n1. **World-Space / Screen-Space Separation:** Each `Person` persists viewport-independent world coordinates (`positionX: Double?`, `positionY: Double?`). `CanvasTransform` (`EdgesCanvas.swift`) projects world coordinates via `screen(p) = (p.x * scale + offset.x, p.y * scale + offset.y)`, allowing `centerIfNeeded(in:)` (`FamilyTreeView.swift`) to frame identical graphs across macOS and iPhone viewports.\n2. **Immediate-Mode Non-Interactive Layers:** `GridBackground.swift` and `EdgesCanvas.swift` draw into CoreGraphics-backed `SwiftUI.Canvas` views with `.allowsHitTesting(false)`. Only `PersonNodeView` cards occupy retained SwiftUI view nodes, bounding retained view count at `O(V)`.\n3. **Ephemeral Drag State:** `FamilyTreeView` holds active movement in `@State private var nodeDrag: NodeDrag?` rather than mutating `Person` properties during `DragGesture.onChanged`. Connected Bézier curves read `translation / scale` on each frame, and SQLite/CloudKit persistence executes once inside `.onEnded`.\n4. **Gesture Arbitration:** Cards attach `.highPriorityGesture(DragGesture(minimumDistance: 3))`. The background `SimultaneousGesture(DragGesture, MagnifyGesture)` guards on `nodeDrag == nil`, and card tap handlers verify `nodeDrag == nil` before presenting `PersonDetailView`.\n5. **Grid Culling Guards:** `GridBackground.swift` verifies finite viewport dimensions (`size.width.isFinite && size.height.isFinite`), halts dot rendering when zoomed out past `step <= 8` points, and clamps iteration dimensions to `4096` points.\n\n### 5.3 Generational Seeding Algorithm (`TreeLayout.swift`)\n\n`TreeLayout.layout(people:relationships:)` is a pure function returning `TreeLayoutResult`:\n- Normalizes `.parent` and `.child` edges into a `parentsOf` map and collects `.spouse` pairs.\n- Computes generation depth via memoized longest-path depth-first search (`O(V + E)`) guarded by an active recursion set `visiting: Set<PersistentIdentifier>`; if cyclic edges exist in input data, the cycle edge returns depth `0` rather than recursing infinitely.\n- Aligns spouse pairs to `max(generation[a], generation[b])`.\n- Orders each generation row by `(birthDate ?? .distantFuture, displayName)`.\n- `seedPositions()` writes coordinates only where `canvasPosition == nil`, preserving all previously saved coordinates.\n\n---\n\n## 6. Split-Authority Apple Contacts Synchronization\n\nBidirectional synchronization between `SwiftData` and `CNContactStore` avoids overwrite loops by partitioning field authority across `ContactSync.swift` and `ContactsService.swift`:\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant UI as FamilyTreeView / ContactPickerView\n    participant Sync as ContactSync\n    participant Svc as ContactsService (CNContactStore)\n    participant DB as SwiftData (Person)\n\n    Note over UI,Svc: 1. Contact Association (Background Enumeration)\n    User->>UI: Activate \"Choose from Contacts\"\n    UI->>Svc: requestAccess() (supports iOS 18 .limited)\n    UI->>Svc: Task.detached -> allContacts()\n    Svc-->>UI: [ContactSummary] (Sendable value structs)\n    User->>UI: Select ContactSummary\n    UI->>Sync: ContactSync.apply(summary, to: person)\n    Sync->>DB: Persist contactIdentifier, name, birthDate, avatar\n\n    Note over UI,Svc: 2. Synchronization Pass (Disjoint Write Sets)\n    User->>UI: Activate \"Sync with Contacts\"\n    UI->>Sync: syncAll(people)\n    loop Each Person with non-nil contactIdentifier\n        Sync->>Svc: summary(for: contactIdentifier)\n        Svc-->>Sync: Demographic fields (Contacts authoritative)\n        Sync->>DB: Update firstName, lastName, birthDate, avatar\n        Sync->>DB: Evaluate person.connections() (Heirloom authoritative)\n        Sync->>Svc: writeRelations(managedLabels, to: contactIdentifier)\n        Note right of Svc: Retains non-kinship labels<br/>(assistant, manager, partner)\n    end\n    Sync-->>UI: Sync summary count\n```\n\n- **Disjoint Field Ownership:** Demographic attributes (`firstName`, `lastName`, `birthDate`, `avatar`) propagate strictly from `CNContactStore` to `Heirloom`. Kinship labels (`parent`, `child`, `spouse`, `brother`, `sister`) propagate strictly from `Heirloom` to `CNContactStore`. Note that if a user edits a linked person's name directly inside Heirloom, a subsequent Contacts sync overwrites that name with the `CNContactStore` value.\n- **Preservation of Non-Kinship Labels:** `ContactsService.writeRelations` filters existing `CNLabeledValue<CNContactRelation>` entries against an explicit 5-label `managedRelationLabels` set so non-kinship entries (such as `assistant` or `manager`) remain unmodified.\n- **Cross-Platform Picker and iOS 18 Authorization:** `ContactPickerView.swift` replaces the iOS-only `CNContactPickerViewController` with a 135-line SwiftUI searchable sheet backed by `Task.detached` enumeration, and `ContactsService.requestAccess()` handles iOS 18 `.limited` authorization (`rawValue == 4`) while compiling against iOS 17 and macOS 14 SDKs.\n\n---\n\n## 7. Architectural Trade-Offs and Boundary Conditions\n\n| Decision Domain | Selected Design | Rejected Alternative | Operational Consequence and Boundary Condition |\n| :--- | :--- | :--- | :--- |\n| **Storage and Sync** | SwiftData + CloudKit Private DB with local SQLite fallback | Hosted Next.js + Supabase PostgreSQL | Eliminates server costs and third-party data custody; restricts runtime to Apple operating systems until GEDCOM 7.0 / TEI-XML export is implemented. |\n| **Edge Representation** | Reified `Relationship` `@Model` (`person1 → person2`, `kindRaw`) | Implicit arrays (`parents`, `spouses`) on `Person` | Supports uniform graph traversal and future edge-level source citations; requires `Person.connections()` perspective mapping and explicit edge deletion when a person record is removed. |\n| **Spatial Layout** | Initial `O(V + E)` seed (`TreeLayout`) + persistent `(positionX, positionY)` | Continuous Sugiyama or force-directed layout | Preserves manual coordinates across devices; newly added nodes seeded into a manually rearranged graph can overlap existing cards until collision-aware placement is added. |\n| **Canvas Stack** | Immediate `SwiftUI.Canvas` (grid + curves) + retained `PersonNodeView` cards | All-retained SwiftUI `Path` views or all-immediate Metal/Canvas | Bounds view count at `O(V)` while preserving Dynamic Type on cards; graphs exceeding ~500 nodes will require viewport frustum culling for off-screen cards. |\n| **Drag Persistence** | Ephemeral `@State nodeDrag` committed in `.onEnded` | `@Bindable` writes on `.onChanged` | Prevents 120 Hz SQLite/CloudKit write amplification; uncommitted drag state is discarded if the process terminates mid-gesture. |\n| **Contact Picker** | Custom SwiftUI `ContactPickerView` over `CNContactStore` | `CNContactPickerViewController` | Operates across iOS, iPadOS, macOS, and visionOS with write-back authorization; requires upfront Contacts read/write permission rather than out-of-process single-contact selection. |\n\n---\n\n## 8. Identified Defects and Planned Engineering Work\n\nCode-level inspection of the v1 implementation identifies six defects and limitations scheduled for remediation prior to v2 archival entity activation:\n\n1. **Main-Actor `CNContactStore` Input/Output in `ContactSync.syncAll`:** Although `ContactPickerView.load()` detaches enumeration off the main actor, `ContactSync.swift` is isolated to `@MainActor` and invokes synchronous `service.summary(for:)` and `service.writeRelations(...)` calls inside a loop, which can block frame rendering when synchronizing 50 or more linked contacts.\n2. **Origin-Anchored Magnification and Desktop Zoom Controls:** `MagnifyGesture` in `FamilyTreeView.swift` scales relative to world origin `(0, 0)` rather than compensating `offset` around `value.startAnchor`, and macOS scroll-wheel zoom and keyboard zoom shortcuts (`⌘+`, `⌘-`, `⌘0`) are not yet bound.\n3. **Unscoped `context.rollback()` on Cancel:** `PersonEditView.swift` invokes `context.rollback()` on the shared main `ModelContext` when canceling edits to an existing person, which can revert unrelated uncommitted modifications on that context; editing should bind to a value-type draft struct or child `ModelContext`.\n4. **Unvalidated Duplicate and Cyclic Edges on Insertion:** `AddRelationshipView.swift` does not yet reject duplicate edges between the same pair of individuals or warn when an inserted `.parent` edge forms a directed cycle, and `TreeLayout` performs a single spouse-alignment pass without propagating depth increases to descendants.\n5. **Non-Visual Graph Traversal:** `FamilyTreeView` does not yet provide a synchronized accessible list/outline view or custom VoiceOver rotor actions over `Person.connections()`.\n6. **Automated Unit Tests and Multi-Modal Entities:** Pure functions (`TreeLayout`, `CanvasTransform`, `Person.connections()`, `Person.lifespan`) lack an automated Swift Testing target, and the four models in `DeferredModels.swift` (`Event`, `Heirloom`, `MediaItem`, `Story`), `CKShare` collaboration, and GEDCOM 7.0 / TEI-XML / CIDOC-CRM serialization remain unimplemented stubs.\n\n---\n\n## 9. Source Module Index\n\n| Subsystem | Source Files | Responsibility |\n| :--- | :--- | :--- |\n| **Application Entry and Build** | `HeirloomApp.swift`, `project.yml`, `Heirloom.entitlements` | XcodeGen target specification, iCloud/CloudKit entitlements, and `ModelContainer` environment injection. |\n| **Persistence and Models** | `ModelContainer+Heirloom.swift`, `FamilyArchive.swift`, `Person.swift`, `Relationship.swift`, `DeferredModels.swift` | Three-mode CloudKit/SQLite/preview container initialization, root aggregate, implemented models, and deferred schema declarations. |\n| **Canvas and Layout** | `FamilyTreeView.swift`, `TreeLayout.swift`, `EdgesCanvas.swift`, `GridBackground.swift`, `PersonNodeView.swift` | World/screen coordinate projection, `O(V + E)` generational seeding, level-of-detail dot grid, cubic Bézier edges, and node cards. |\n| **Contacts Integration** | `ContactsService.swift`, `ContactSync.swift`, `ContactPickerView.swift` | Split-authority `CNContactStore` synchronization, relation-label preservation, and cross-platform contact search sheet. |\n| **Views and Utilities** | `PersonDetailView.swift`, `PersonEditView.swift`, `AddRelationshipView.swift`, `PersonRelationships.swift`, `Enums.swift`, `PlatformImage.swift`, `SampleData.swift` | Perspective-projected detail view, edit forms, UIKit/AppKit image typealias bridge, and deterministic sample dataset. |\n"
+  },
+  {
+    "identifier": "crisis-catalog",
+    "unpublished": true,
+    "category": "custom",
+    "name": "Crisis Catalog",
+    "symbol": "🧰",
+    "systemType": "Web Application",
+    "operationalStatus": "IN DEVELOPMENT",
+    "primaryUrl": "https://crisis-catalog.pages.dev/",
+    "summary": "A web application providing an emergency-preparedness inventory checklist for Catholic households.",
+    "description": "A web application deployed on Cloudflare Pages that provides an emergency-preparedness inventory checklist for Catholic households.",
+    "organizations": [
+      {
+        "name": "Independent",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our posterity"
+      }
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Expand the description to specify operational use conditions (offline retrieval during power or network outages), household roles, and checklist categories.",
+      "Populate Capabilities (currently empty) documenting technical implementation details such as Service Worker caching, local storage schema, print stylesheet rules, and Cloudflare Pages deployment.",
+      "Document contrast ratios, typography sizing, and keyboard navigation under low-bandwidth or power-constrained conditions.",
+      "Record a release date, source repository URL, and interface captures prior to publication."
+    ]
+  },
+  {
+    "identifier": "psalm113-3",
+    "unpublished": true,
+    "category": "custom",
+    "name": "Psalm 113:3",
+    "symbol": "🌍",
+    "systemType": "Web Application",
+    "operationalStatus": "IN DEVELOPMENT",
+    "primaryUrl": "https://github.com/ryanrclewis/psalm113-3",
+    "summary": "A geographic web visualization of Earth indexed to the celebration of the Eucharist across time zones.",
+    "description": "A web application rendering a geographic visualization of Earth indexed to scheduled celebrations of the Eucharist across global time zones, referencing Psalm 113:3.",
+    "organizations": [
+      {
+        "name": "Independent",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "faith"
+      },
+      {
+        "name": "hope"
+      },
+      {
+        "name": "evangelization"
+      }
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Expand the description to specify the liturgical data sources, temporal calculation rules, and coordinate projection.",
+      "Populate Capabilities (currently empty) documenting the rendering pipeline (WebGL, Three.js, or Canvas), frame-time measurements, and geospatial dataset size.",
+      "Specify non-visual text equivalents, keyboard controls, and prefers-reduced-motion behavior.",
+      "Provide a deployed application URL or deterministic captures and a release date prior to publication."
+    ]
+  },
+  {
+    "identifier": "pantrie",
+    "category": "custom",
+    "name": "Pantrie",
+    "symbol": "🥫",
+    "systemType": "Containerized Web and CLI System",
+    "operationalStatus": "OPERATIONAL",
+    "primaryUrl": "https://github.com/ryanrclewis/pantrie",
+    "summary": "A self-hosted Docker Compose, Express, PostgreSQL, and React system for tracking household food inventory and expiration dates.",
+    "description": "A self-hosted household food inventory and expiration-notification system implemented with Node.js 20, Express, PostgreSQL 16, Redis 7, React 18, Docker Compose, and Caddy 2. It combines mobile camera barcode scanning and scheduled Web Push or SMTP alerts with command-line administration scripts and a SwiftUI and SwiftData iOS client.",
+    "organizations": [
+      {
+        "name": "JEL",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "prosperity"
+      }
+    ],
+    "version": "1.0.0",
+    "releaseDate": "Jan 2026",
+    "externalReferences": [
+      {
+        "label": "Technical Specification (README)",
+        "url": "https://github.com/ryanrclewis/pantrie/blob/main/README.md"
+      },
+      {
+        "label": "Deployment and Operations Guide",
+        "url": "https://github.com/ryanrclewis/pantrie/blob/main/SETUP.md"
+      },
+      {
+        "label": "GitHub Releases",
+        "url": "https://github.com/ryanrclewis/pantrie/releases"
+      }
+    ],
+    "capabilities": [
+      "Daily 08:00 node-cron expiration notifications over VAPID Web Push and SMTP electronic mail with configurable 3-day to 30-day thresholds",
+      "Mobile PWA rear-camera UPC-A and EAN-13 barcode scanning with 5000 ms Open Food Facts lookup and manual entry when external lookup returns no match",
+      "Five-container Docker Compose topology (PostgreSQL 16, Redis 7, Express API, FROM scratch Vite static image, Caddy 2 automatic TLS)",
+      "Closed user provisioning and password resets executed via docker exec Node.js readline utilities without public registration endpoints",
+      "Native SwiftUI, SwiftData, and CloudKit iOS client with UNUserNotificationCenter alerts and storage-location classifications"
+    ],
+    "caseStudy": "# Pantrie: Self-Hosted Household Inventory and Expiration Notification Specification\n\n> **System Metadata**\n> - **License and Version:** MIT License · `v1.0.0`\n> - **Release History:** January 20, 2026 (`v1.0.0` containerized web system) · July 20, 2026 (SwiftUI and SwiftData iOS client)\n> - **Repository:** [github.com/ryanrclewis/pantrie](https://github.com/ryanrclewis/pantrie)\n> - **Reference Documentation:** [README.md](https://github.com/ryanrclewis/pantrie/blob/main/README.md) · [SETUP.md](https://github.com/ryanrclewis/pantrie/blob/main/SETUP.md) · [Releases](https://github.com/ryanrclewis/pantrie/releases)\n> - **Technology Stack:** Node.js 20, Express, PostgreSQL 16, Redis 7, React 18, Vite, TanStack Table, Docker Compose, Caddy 2, VAPID Web Push, Nodemailer SMTP *(accompanied by a SwiftUI, SwiftData, and CloudKit iOS client)*\n\n---\n\n## 1. Operational Problem and System Requirements\n\nHousehold food storage incurs spoilage and duplicate purchasing under four recurring conditions:\n1. **Unindexed Expiration Dates:** Printed package dates are obscured on deep shelving after items are stored.\n2. **Remote Inventory Uncertainty:** Household members at retail stores lack remote access to current shelf quantities.\n3. **Manual Data-Entry Overhead:** Typing product names and brands into general-purpose spreadsheets during grocery unpacking requires sustained manual input.\n4. **External Service Dependencies:** Commercial inventory applications frequently require recurring subscriptions or store household records on third-party servers.\n\n**Pantrie** was commissioned to operate on an existing residential Linux server with two distinct operator roles:\n\n| Role | Environment | Functional Requirements |\n| :--- | :--- | :--- |\n| **Household Member** | Mobile browser (Progressive Web Application) or native iOS client | Camera barcode scanning for packaged goods, manual entry for unbarcoded produce and prepared food, expiration-sorted table views, and scheduled morning notifications. |\n| **System Administrator** | SSH shell and `/admin` web view on the residential server | Single-file Docker Compose deployment, automatic TLS certificate provisioning, absence of public self-registration, PostgreSQL dump/restore compatibility, and command-line credential recovery. |\n\n### Architectural Constraints Dictating Deployment\n\n1. **Browser Camera Security Context (`getUserMedia`):** Mobile browsers block camera access on insecure HTTP origins outside `localhost`. Including **Caddy 2** in `docker-compose.yml` automates ACME / Let's Encrypt TLS certificate issuance and renewal so camera barcode scanning operates over HTTPS without manual certificate management.\n2. **Closed Account Provisioning:** Exposing a public `/register` endpoint on an internet-reachable residential server permits unauthorized account creation. Pantrie omits public self-registration; initial administrator creation (`npm run admin:create-user`) and password recovery (`npm run admin:reset-password`) execute exclusively via `docker exec` on the host or through an authenticated administrator session.\n3. **Containerized Lifecycle:** Packaging PostgreSQL 16, Redis 7, the Express API, the compiled React static assets, and Caddy 2 in a single `docker-compose.yml` isolates service dependencies and persistent volumes across host upgrades.\n\n---\n\n## 2. System Architecture\n\n```mermaid\nflowchart LR\n    subgraph Client[\"Browser and Mobile Clients\"]\n        Browser[\"React 18 SPA + Service Worker\\n(html5-qrcode and Web Push)\"]\n    end\n\n    subgraph Edge[\"TLS Termination and Static Serving (pantrie-network)\"]\n        Caddy[\"pantrie-caddy (Caddy 2)\\nAutomatic TLS, HTTP/3, Security Headers\"]\n        DistVolume[(\"frontend-dist\\nDocker Volume\")]\n        FrontendBuild[\"pantrie-frontend\\n(node:20-alpine build to scratch)\"]\n    end\n\n    subgraph Core[\"Application Server and CLI\"]\n        Api[\"pantrie-backend (Node.js 20 / Express)\\nREST API, Passport JWT, Joi, node-cron (08:00)\"]\n        Cli[\"Administration CLI Scripts\\n(docker exec -it pantrie-backend)\"]\n    end\n\n    subgraph Persistence[\"Storage and External Protocols\"]\n        Postgres[(\"pantrie-postgres\\nPostgreSQL 16 + postgres-data\")]\n        Redis[(\"pantrie-redis\\nRedis 7 AOF + redis-data\")]\n        OpenFoodFacts[\"Open Food Facts API\\n(Product Metadata Proxy)\"]\n        Notifications[\"VAPID Web Push and\\nSMTP Mail Relay\"]\n    end\n\n    Browser -- \"HTTPS (TCP/UDP 443)\" --> Caddy\n    FrontendBuild -. \"Writes /dist\" .-> DistVolume\n    Caddy -- \"Static Assets\" --> DistVolume\n    Caddy -- \"/api/* and /health\" --> Api\n    Cli -- \"SQL Transactions\" --> Postgres\n    Api -- \"Parameterized SQL\" --> Postgres\n    Api -. \"Configured REDIS_URL\" .-> Redis\n    Api -- \"5000 ms Timeout GET\" --> OpenFoodFacts\n    Api -- \"08:00 Daily Digest\" --> Notifications\n```\n\n---\n\n## 3. Subsystem Specifications\n\n### 3.1 Scheduled Expiration Notifications\n- **Cron Schedule:** A `node-cron` task executes daily at `08:00` server time (`0 8 * * *`), evaluating each user's non-expired and newly expired items against `user_preferences.alert_threshold_days`.\n- **Configurable Lead Thresholds:** Each account selects an alert window of **3, 7, 14, or 30 days** prior to expiration.\n- **Delivery Channels:** Notifications transmit via **VAPID-signed Web Push** (processed by the client Service Worker), **HTML electronic mail** (via `nodemailer` over configured SMTP), or **both**. When SMTP credentials or VAPID keys are absent from `.env`, `notificationService.js` logs a warning and skips the unconfigured channel rather than aborting the scheduled job.\n- **Subscription Pruning:** Multi-device push dispatch executes via `Promise.allSettled` and deletes rows from `push_subscriptions` when a push service returns HTTP `410 Gone`.\n\n### 3.2 Barcode Scanning and Relational Schema\n- **Constrained Symbology Decoding:** The client configures `html5-qrcode` on the rear camera (`facingMode: 'environment'`) at `10` frames per second restricted to **UPC-A** and **EAN-13** symbologies, preventing false triggers from promotional QR codes on packaging.\n- **Bounded Proxy Lookup and Manual Fallback:** `GET /api/food-items/barcode/:barcode` queries Open Food Facts with a `5000 ms` timeout. When the external API times out or returns no matching record, the endpoint returns HTTP `200` with `{ found: false }`, and `AddItemPage.jsx` retains the scanned barcode while enabling manual field entry (`is_manual_entry: true`).\n- **PostgreSQL 16 Relational Schema:**\n  - `users` (`id`, `username`, `email`, `password_hash`, `is_admin`, `created_at`)\n  - `user_preferences` (`user_id` foreign key, `alert_threshold_days`, `notification_method`)\n  - `food_items` (`id`, `user_id` foreign key, `barcode` nullable, `product_name`, `brand`, `expiration_date`, `quantity`, `notes`, `is_manual_entry`, `created_at`, `updated_at`)\n  - `push_subscriptions` (`id`, `user_id` foreign key, `endpoint`, `p256dh_key`, `auth_key`)\n- **Database-Computed Day Offsets:** Inventory queries compute `EXTRACT(DAY FROM (expiration_date - CURRENT_DATE)) AS days_until_expiration` inside PostgreSQL so remaining-day counts do not depend on client clock settings. Every item query, update, and deletion scopes its predicate to `WHERE id = $1 AND user_id = $2`, isolating records per account.\n\n### 3.3 Command-Line Administration Utilities\nThree interactive Node.js `readline` scripts execute inside `pantrie-backend`:\n- `npm run admin:create-user` (`backend/src/scripts/createAdmin.js`): Reads username, electronic-mail address, password, and administrator status; hashes the password with `bcrypt` (10 rounds); and inserts both the `users` row and default `user_preferences` row inside a `BEGIN` / `COMMIT` transaction with `ROLLBACK` on failure.\n- `npm run admin:reset-password` (`backend/src/scripts/resetPassword.js`): Locates an account by username or electronic-mail address, enforces a 6-character minimum length, and updates `password_hash`.\n- `npm run generate-vapid` (`backend/src/scripts/generateVapid.js`): Generates VAPID key pairs and prints `.env` assignments (`WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, `VITE_VAPID_PUBLIC_KEY`).\n\n### 3.4 Container Isolation and Persistence Volumes\n- **Service Startup Ordering:** `pantrie-backend` depends on health checks for PostgreSQL (`pg_isready`) and Redis (`redis-cli ping`) before starting, and exposes `/health` polled at 30-second intervals. `SIGTERM` and `SIGINT` handlers close connections cleanly on container shutdown.\n- **Non-Root Execution and `FROM scratch` Static Bundle:** `backend/Dockerfile` installs production dependencies (`npm ci --only=production`) and runs under unprivileged user `nodejs` (`UID/GID 1001`). `frontend/Dockerfile` compiles the Vite bundle in `node:20-alpine` and copies `/app/dist` into a `FROM scratch` image mounted into Caddy via `frontend-dist`, consuming zero runtime memory after build completion.\n- **HTTP Response Hardening:** Caddy serves HTTP/3 QUIC on UDP `443`, compresses responses with `gzip` and `zstd`, omits the `Server` header, and sets `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and a Content Security Policy permitting `world.openfoodfacts.org`.\n- **Named Volumes and Native iOS Client:** Five Docker volumes (`postgres-data`, `redis-data` with `--appendonly yes`, `frontend-dist`, `caddy-data`, `caddy-config`) persist state across image rebuilds. In July 2026, a separate native iOS client (`Pantrie/`) was added using SwiftUI, SwiftData, CloudKit, `UNUserNotificationCenter`, storage-location classifications (`Pantry`, `Fridge`, `Freezer`), and Open Food Facts v2 category mapping.\n\n---\n\n## 4. Engineering Decisions and Known Limitations\n\n| Subsystem | Implemented Choice | Rationale and Current Boundary Condition |\n| :--- | :--- | :--- |\n| **Database Access** | Parameterized SQL over `pg.Pool` without an ORM | Eliminates ORM abstraction across a four-table schema while supporting native PostgreSQL date arithmetic and SQLSTATE error mapping (`23505` → `409 Conflict`, `23503` → `400 Bad Request`). |\n| **Authentication and Rate Limiting** | Stateless Passport JWT + `helmet` + `express-rate-limit` (`100` requests / `15` minutes) | Avoids server-side session state for mobile PWA clients. Note: `pantrie-redis` is provisioned in `docker-compose.yml` (`REDIS_URL`), but v1 does not yet read or write Redis for token revocation or Open Food Facts response caching. |\n| **Payload Validation** | Joi schemas with `{ abortEarly: false }` | Returns all field validation failures in a single HTTP `400` response; production error middleware strips internal stack traces when `NODE_ENV !== 'development'`. |\n| **Account Isolation** | Strict `user_id` foreign-key scoping | Prevents cross-account data access; a consequence is that two accounts in the same household cannot yet view a shared inventory without logging into a single account. |\n| **Verification Coverage** | Runtime Joi validation, SQL constraints, container health checks, and a 9-step manual verification procedure in `SETUP.md` | No automated unit or integration test suite is present in the v1 repository. |\n\n---\n\n## 5. Operational Command and API Transcripts\n\n### 5.1 Environment Initialization and Container Startup\n\n```bash\n$ cp .env.example .env\n$ cd backend && npm install && npm run generate-vapid\n```\n\n```text\n=== Generate VAPID Keys for Web Push ===\n\nWEB_PUSH_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U\nWEB_PUSH_PRIVATE_KEY=UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls\nVITE_VAPID_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U\n```\n\n```bash\n$ docker-compose up -d\n$ docker-compose ps\n```\n\n```text\nNAME               IMAGE               STATUS                   PORTS\npantrie-backend    pantrie-backend     Up 2 minutes (healthy)   0.0.0.0:3000->3000/tcp\npantrie-caddy      caddy:2-alpine      Up 2 minutes             0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp, 0.0.0.0:443->443/udp\npantrie-frontend   pantrie-frontend    Exited (0)               (static bundle published to frontend-dist)\npantrie-postgres   postgres:16-alpine  Up 2 minutes (healthy)   0.0.0.0:5432->5432/tcp\npantrie-redis      redis:7-alpine      Up 2 minutes (healthy)   0.0.0.0:6379->6379/tcp\n```\n\n### 5.2 Account Provisioning and Password Reset via `docker exec`\n\n```bash\n$ docker exec -it pantrie-backend npm run admin:create-user\n```\n\n```text\n=== Create Admin User ===\n\nUsername: operator\nEmail: operator@homelab.local\nPassword: ********\nIs Admin? (yes/no) [yes]: yes\n\n✓ User created:\n  ID: 1\n  Username: operator\n  Email: operator@homelab.local\n  Admin: true\n```\n\n```bash\n$ docker exec -it pantrie-backend npm run admin:reset-password\n```\n\n```text\n=== Reset User Password ===\n\nUsername or Email: household@homelab.local\nFound user: household (household@homelab.local)\nNew Password: ********\n\n✓ Password updated for user: household\n```\n\n### 5.3 HTTP API Sequence (Authentication, Barcode Proxy, Item Insertion)\n\n```bash\nTOKEN=$(curl -s -X POST https://pantrie.example.com/api/auth/login \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"username\":\"household\",\"password\":\"example-password\"}' | jq -r '.token')\n\ncurl -s https://pantrie.example.com/api/food-items/barcode/0041196910759 \\\n  -H \"Authorization: Bearer $TOKEN\" | jq\n```\n\n```json\n{\n  \"found\": true,\n  \"product\": {\n    \"barcode\": \"0041196910759\",\n    \"product_name\": \"Organic Vegetable Broth\",\n    \"brand\": \"Pacific Foods\",\n    \"image_url\": \"https://images.openfoodfacts.org/images/products/...\"\n  }\n}\n```\n\n```bash\ncurl -s -X POST https://pantrie.example.com/api/food-items \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"barcode\": \"0041196910759\",\n    \"product_name\": \"Organic Vegetable Broth\",\n    \"brand\": \"Pacific Foods\",\n    \"expiration_date\": \"2026-02-01\",\n    \"quantity\": 2,\n    \"notes\": \"Bottom pantry shelf\"\n  }' | jq\n```\n\n### 5.4 TanStack Table Layout Schematic (`InventoryPage`)\n\nThe schematic below shows the column layout and status-badge states rendered by the React 18 inventory view:\n\n```text\n+-----------------------------------------------------------------------------------------+\n| Pantrie    [Inventory]   Add Item   Settings   Admin       operator [Admin]    [Logout] |\n+-----------------------------------------------------------------------------------------+\n| Food Inventory                                                             [+ Add Item] |\n|                                                                                         |\n| [ Search items...                                                                     ] |\n|                                                                                         |\n| PRODUCT NAME             | BRAND          | EXPIRATION DATE | QTY | STATUS              |\n| -------------------------+----------------+-----------------+-----+-------------------- |\n| Whole Milk               | Organic Valley | Jan 19, 2026    |  1  | [ Expired ]         |\n| Greek Yogurt             | Fage           | Jan 20, 2026    |  2  | [ Expires Today ]   |\n| Organic Vegetable Broth  | Pacific Foods  | Jan 25, 2026    |  2  | [ 5 days remaining ]|\n| Marinara Sauce           | -              | Jan 27, 2026    |  1  | [ 7 days remaining ]|\n|   Manual entry           |                |                 |     |                     |\n| Chickpeas (Canned)       | Goya           | Nov 14, 2026    |  4  | [ 298 days remaining]|\n|                                                                                         |\n| Displaying 5 of 5 items                                                                 |\n+-----------------------------------------------------------------------------------------+\n```\n\n---\n\n## 6. Scheduled Engineering Work\n\n1. **Checked-In SQL Migration Script:** Commit `backend/migrations/01_init.sql` and expose `npm run migrate` for deterministic schema initialization on clean clones.\n2. **Redis Response Caching and Token Revocation:** Utilize the provisioned `pantrie-redis` instance to cache `/api/food-items/barcode/:barcode` responses and store revoked JWT identifiers.\n3. **Multi-Account Household Inventories and Automated Testing:** Introduce a shared `households` join table decoupling inventory visibility from per-user notification thresholds, accompanied by automated unit tests (expiration-offset boundaries and Joi validation) and Supertest + Testcontainers PostgreSQL integration tests in continuous integration.\n"
+  },
+  {
+    "identifier": "mithril",
+    "unpublished": true,
+    "category": "custom",
+    "name": "Mithril",
+    "symbol": "🛡️",
+    "systemType": "Containerized DNS Filter",
+    "operationalStatus": "DEPRECATED",
+    "primaryUrl": "https://github.com/ryanrclewis/mithril",
+    "summary": "A containerized DNS filtering service for blocking explicit domains across a local network, deprecated in June 2026.",
+    "description": "A Docker-packaged DNS resolver and blocklist service configured to filter explicit domains across a local area network. The project was deprecated in June 2026 when operating-system content restrictions in iOS 27 and macOS 27 superseded local DNS-only filtering.",
+    "organizations": [
+      {
+        "name": "Independent",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "the human heart"
+      },
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "love"
+      }
+    ],
+    "releaseDate": "Jan 2026",
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Populate Capabilities (currently empty) specifying the DNS resolver daemon, blocklist update schedule, container network mode, and host port bindings.",
+      "Document the conditions under which LAN DNS filtering does not hold (encrypted DNS-over-HTTPS bypasses, cellular fallback) and the operating-system mechanisms in iOS 27 and macOS 27 that replaced it.",
+      "Record query-resolution latency measurements and false-positive override procedures.",
+      "Determine whether the record belongs in the public Project Archive rather than remaining unpublished."
+    ]
+  },
+  {
+    "identifier": "general-motors",
+    "category": "industry",
+    "name": "General Motors",
+    "symbol": "🚗",
+    "systemType": "Experience Architecture",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "May 2025",
+    "primaryUrl": "https://www.gm.com/",
+    "summary": "Human-machine interface design and engineering handoff standardization for machine-learning-assisted systems at General Motors.",
+    "description": "Experience architecture for machine-learning-assisted vehicle and enterprise features at General Motors, conducted with engineering, product management, and data science teams through May 2025. Analysis of behavioral telemetry and subsequent interface revisions corresponded with a 40% increase in feature adoption, and standardized design-to-engineering specification handoff procedures reduced handoff duration by 34%.",
+    "organizations": [
+      {
+        "name": "General Motors",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "prosperity"
+      }
+    ],
+    "capabilities": [],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Populate Capabilities (currently empty) with non-confidential deliverables (confidence/uncertainty indicators, telemetry instrumentation, and specification handoff templates).",
+      "Specify the product domain within non-disclosure constraints and state the baseline denominator, observation window, and measurement method for the +40% adoption and -34% handoff-duration figures.",
+      "Supplement the corporate root URL with non-confidential system diagrams or publicly released feature documentation.",
+      "Record team composition and verification procedures between experience architecture, data science, and software engineering."
+    ]
+  },
+  {
+    "identifier": "national-science-fiction-museum",
+    "category": "industry",
+    "name": "National Sci-Fi Museum",
+    "symbol": "🚀",
+    "systemType": "iOS Application Prototype",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Feb 2025",
+    "primaryUrl": "https://www.figma.com/proto/GdY0LPiZM0vdwgDAXdW5r6/National-Sci-Fi-Museum?node-id=1-854&starting-point-node-id=1%3A854&t=S4vZQfH4qJKE4kb5-1",
+    "summary": "An iOS visitor-guide prototype modeled around four visitor personas for the National Sci-Fi Museum.",
+    "description": "An iOS application prototype designed in February 2025 for visitors to the National Sci-Fi Museum across four modeled personas spanning regular genre readers and first-time museum guests. Typography uses Avenir Next rather than geometric display faces (such as Orbitron) or editorial serifs to maintain body-text legibility, paired with a purple primary accent and standard iOS navigation and control primitives. Exhibit views include media-format indicators, visitor profiles, community discussion views, and physical-accessibility status icons derived from caregiver persona requirements.",
+    "organizations": [
+      {
+        "name": "National Sci-Fi Museum",
+        "accentTone": "purple"
+      },
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "hope"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/GdY0LPiZM0vdwgDAXdW5r6/National-Sci-Fi-Museum?node-id=1-854&p=f&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A854&embed-host=share",
+      "title": "National Sci-Fi Museum iOS prototype",
+      "widthPixels": 390,
+      "heightPixels": 870
+    },
+    "capabilities": [
+      "Avenir Next typographic hierarchy selected over display faces to preserve body-copy legibility",
+      "Standard UIKit/SwiftUI navigation controls paired with contrast-verified purple accent tokens and on-site accessibility indicators",
+      "Exhibit media-type classification icons, visitor profile views, and moderated discussion views",
+      "Task flows structured around four visitor personas covering frequent and infrequent museum attendees"
+    ]
+  },
+  {
+    "identifier": "long-walk-technologies",
+    "category": "industry",
+    "name": "Long Walk Technologies",
+    "symbol": "🧭",
+    "systemType": "Web Engineering",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Dec 2024",
+    "primaryUrl": "https://www.lwt.com",
+    "summary": "Web architecture, visual identity implementation, and application engineering for Long Walk Technologies.",
+    "description": "Web architecture, visual identity implementation, technical consulting, and web application development completed for Long Walk Technologies in December 2024.",
+    "organizations": [
+      {
+        "name": "Long Walk Technologies",
+        "accentTone": "red"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "peace on Earth"
+      }
+    ],
+    "capabilities": [
+      "Site information architecture and visual identity implementation",
+      "Web application engineering and deployment configuration",
+      "Technical architecture consulting"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Expand the description to specify the technical requirements, audience, deployment environment, and scope of deliverables.",
+      "Replace broad capability statements with concrete specifications (frontend framework, hosting topology, content workflow, and WCAG conformance status).",
+      "Record measured Core Web Vitals, bundle sizes, or operational outcomes where available.",
+      "Add static interface captures or architecture diagrams."
+    ]
+  },
+  {
+    "identifier": "stellantis",
+    "category": "industry",
+    "name": "Stellantis",
+    "symbol": "🏎️",
+    "systemType": "Experience Architecture",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Jan 2022",
+    "primaryUrl": "https://www.stellantis.com/en",
+    "summary": "Cross-platform web and mobile experience architecture and usability evaluation on an international automotive team.",
+    "description": "Experience architecture conducted at Stellantis through January 2022 across web and mobile applications within an international product group. Feature prioritization incorporated usability test observations and historical Net Promoter Score records, coinciding with a 15-point increase in measured end-user scores, while cross-regional design-to-engineering verification procedures standardized implementation review.",
+    "organizations": [
+      {
+        "name": "Stellantis",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "prosperity"
+      }
+    ],
+    "capabilities": [],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Populate Capabilities (currently empty) with non-confidential deliverables across web and mobile surfaces, usability evaluation protocols, and regional engineering handoff specifications.",
+      "Document the baseline Net Promoter Score, sample context, and interface revisions associated with the +15-point change.",
+      "Specify usability testing methods (participant counts, task protocols, and roadmap changes resulting from test failures).",
+      "Clarify regional team structure and add non-confidential process diagrams."
+    ]
+  },
+  {
+    "identifier": "coetic-human-resources",
+    "category": "industry",
+    "name": "CoeticHR",
+    "symbol": "🧩",
+    "systemType": "Web Architecture Redesign",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Oct 2020",
+    "primaryUrl": "https://web.archive.org/web/20210125165527/https://coetichr.com/",
+    "summary": "Information architecture reorganization and interface redesign for CoeticHR Website 4.0.",
+    "description": "Information architecture reorganization and visual redesign for CoeticHR Website 4.0 completed in October 2020 with product and design staff, restructuring navigation and product documentation relative to Website 3.0.",
+    "organizations": [
+      {
+        "name": "CoeticHR",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "labor"
+      },
+      {
+        "name": "fraternity"
+      }
+    ],
+    "capabilities": [
+      "Top-level site navigation and information architecture restructuring for Website 4.0",
+      "Standardized product-line overview pages and terminology",
+      "Collaborative specification with product management and organizational psychology staff"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify the navigation defects identified in Website 3.0 that prompted the Website 4.0 restructuring.",
+      "Document concrete taxonomy changes, responsive layout rules, and individual authorship boundaries.",
+      "Record any measured usability or analytics changes following the October 2020 release.",
+      "Attach static captures so inspection does not depend on Internet Archive response latency."
+    ]
+  },
+  {
+    "identifier": "people-science",
+    "category": "industry",
+    "name": "People Science",
+    "symbol": "🔬",
+    "systemType": "Web Publication",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Oct 2020",
+    "primaryUrl": "https://coetichr.com/people-science",
+    "summary": "Information architecture and editorial layout for CoeticHR's industrial-organizational psychology publication portal.",
+    "description": "An editorial web section designed in October 2020 with CoeticHR staff to index industrial-organizational psychology articles and cross-reference them with corresponding CoeticHR software modules.",
+    "organizations": [
+      {
+        "name": "CoeticHR",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "labor"
+      },
+      {
+        "name": "fraternity"
+      }
+    ],
+    "capabilities": [
+      "Article layout and typographic hierarchy for industrial-organizational psychology publications",
+      "Cross-reference taxonomy linking research articles to CoeticHR software tools"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify the reader segments, content volume, taxonomy facets, and individual design responsibilities.",
+      "Verify whether https://coetichr.com/people-science remains active or requires an Internet Archive URL and local screenshots.",
+      "Document article-to-product cross-linking rules and any measured readership outcomes."
+    ]
+  },
+  {
+    "identifier": "effective-ministry-360",
+    "category": "industry",
+    "name": "Effective Ministry 360",
+    "symbol": "🕊️",
+    "systemType": "Workflow Specification",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Oct 2020",
+    "primaryUrl": "https://effectiveministry360.coetichr.com/",
+    "summary": "Information flow mapping and operational workflow design for parish and ministry assessment software.",
+    "description": "Product workflow and user-experience specification completed at CoeticHR in October 2020 for Effective Ministry 360, mapping multi-respondent 360-degree feedback flows and administrative tasks for ministry staff.",
+    "organizations": [
+      {
+        "name": "CoeticHR",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "labor"
+      },
+      {
+        "name": "fraternity"
+      },
+      {
+        "name": "faith"
+      },
+      {
+        "name": "evangelization"
+      }
+    ],
+    "capabilities": [
+      "Multi-role 360-degree survey and reporting workflow mapping",
+      "Task-flow specification for ministry administrators and participants"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify the distinct participant roles, confidentiality boundaries in 360-degree reporting, and individual deliverables.",
+      "Attach redacted workflow diagrams or wireframes and verify current availability of the external subdomain.",
+      "Document which specified workflows were implemented in production."
+    ]
+  },
+  {
+    "identifier": "woether",
+    "category": "industry",
+    "name": "Woether",
+    "symbol": "🗂️",
+    "systemType": "Web Application Prototype",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Oct 2020",
+    "summary": "A team workflow and reporting web application prototype structured around industrial-organizational psychology models.",
+    "description": "A project-management web application prototype designed at CoeticHR in October 2020, pairing task-tracking views with team reporting views derived from industrial-organizational psychology frameworks.",
+    "organizations": [
+      {
+        "name": "CoeticHR",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "labor"
+      },
+      {
+        "name": "fraternity"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/9EiuFXr6vw57nzwTuzAytQ/Woether?content-scaling=fixed&kind=proto&node-id=266-490&page-id=0%3A1&scaling=contain&starting-point-node-id=268%3A0&embed-host=share",
+      "title": "Woether Figma prototype",
+      "widthPixels": 800,
+      "heightPixels": 450
+    },
+    "capabilities": [
+      "Task and team-workflow state views modeled in Figma",
+      "Custom team reporting views"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Name the specific industrial-organizational psychology models encoded in the interface and specify how task states differ from conventional issue trackers.",
+      "Document individual responsibilities, team composition, and usability evaluation results.",
+      "Add static annotated screen captures for contexts in which embedded Figma frames are not loaded."
+    ],
+    "externalReferences": [
+      {
+        "label": "Figma Prototype",
+        "url": "https://www.figma.com/proto/9EiuFXr6vw57nzwTuzAytQ/Woether?node-id=266-490&page-id=0%3A1&starting-point-node-id=268%3A0"
+      }
+    ]
+  },
+  {
+    "identifier": "listening-to-users",
+    "category": "research",
+    "academicDegree": "Master of Science in User Experience, Michigan State University",
+    "name": "Listening to Our Users",
+    "symbol": "🎧",
+    "systemType": "Empirical User Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Dec 2023",
+    "summary": "Graduate user study examining correlations between music-listening behavior and self-reported affect.",
+    "description": "A graduate user-experience research study completed at Michigan State University in December 2023 examining relationships between routine music-listening behaviors and self-reported affective states.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "the human heart"
+      }
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Selected on the index page with zero Capabilities and zero external references: expand the description to state research questions, hypotheses, and scope.",
+      "Specify study methodology (instrument type, sample size n, participant recruitment, human-subjects review status, and qualitative or statistical analysis procedures).",
+      "State the measured empirical findings, methodological limitations, and resulting interface design implications.",
+      "Populate Capabilities and link or embed the written research report."
+    ]
+  },
+  {
+    "identifier": "healthy-habits",
+    "category": "research",
+    "academicDegree": "Master of Science in User Experience, Michigan State University",
+    "name": "Healthy Habits",
+    "symbol": "🌱",
+    "systemType": "Empirical User Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Nov 2023",
+    "summary": "Graduate user study examining mental health, motivation, and habit-tracking software requirements.",
+    "description": "A graduate user-experience research study completed at Michigan State University in November 2023 investigating interactions among mental health, motivation, and digital habit tracking to derive software requirements.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "the human heart"
+      }
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Selected on the index page with zero Capabilities and zero external references: expand the description to document research questions, behavioral frameworks cited, and derived software requirements.",
+      "Specify participant count, data-collection instruments, analysis procedures, and study limitations.",
+      "Document privacy and data-custody constraints applicable to mental-health tracking interfaces.",
+      "Populate Capabilities and link or embed the study report or wireframes."
+    ]
+  },
+  {
+    "identifier": "style-co",
+    "category": "research",
+    "academicDegree": "Master of Science in User Experience, Michigan State University",
+    "name": "Style Co",
+    "symbol": "🪞",
+    "systemType": "Empirical User Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Nov 2023",
+    "summary": "Graduate user study on affective responses to garment fitting, informing requirements for an augmented-reality application.",
+    "description": "A graduate user-experience research study completed at Michigan State University in November 2023 examining affective responses during garment fitting to specify requirements for an augmented-reality fitting application.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "the human heart"
+      }
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Expand the description to specify participant recruitment, sample size, interview or survey instruments, and synthesis methods.",
+      "State the empirical findings regarding garment-fitting barriers and the conditions under which camera-based augmented reality mitigates or exacerbates them.",
+      "Document camera-data retention constraints and spatial-interface specifications.",
+      "Populate Capabilities and attach the study report or prototype artifacts."
+    ]
+  },
+  {
+    "identifier": "finer-dining",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Finer Dining",
+    "symbol": "🍽️",
+    "systemType": "Interface Prototype",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "May 2019",
+    "primaryUrl": "https://www.figma.com/file/eUZ07Ey7U74UHdyJOMAa7RAR/Finer-Dining",
+    "summary": "An undergraduate user-research and iOS prototyping study extending Apple Maps restaurant discovery.",
+    "description": "An undergraduate research and interface-prototyping project completed at Michigan State University in May 2019 that specifies restaurant-discovery extensions within Apple Maps conventions.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/WHJqnITQYDY27kd0QTk7kkyi/Finer-Dining?content-scaling=fixed&kind=proto&node-id=0-45&page-id=0%3A1&scaling=scale-down&embed-host=share",
+      "title": "Finer Dining iOS prototype",
+      "widthPixels": 375,
+      "heightPixels": 812
+    },
+    "capabilities": [
+      "iOS prototype modeled to conform with Apple Maps sheet and map-pin conventions",
+      "Structured restaurant attribute and dietary-detail views",
+      "Formative user research informing filter criteria"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify the research sample, identified failures in existing map search flows, and usability evaluation outcomes.",
+      "Distinguish native Apple Maps patterns retained verbatim from custom extensions introduced in the prototype.",
+      "Clarify individual authorship versus team contributions."
+    ]
+  },
+  {
+    "identifier": "bento-box",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Bento Box",
+    "symbol": "🍱",
+    "systemType": "Information Architecture Redesign",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Dec 2018",
+    "summary": "Usability study and partitioned-results redesign of Michigan State University Libraries federated search.",
+    "description": "A team user-research and interface-redesign study completed in December 2018 for Michigan State University Libraries, evaluating federated catalog search usability and proposing a categorized ('bento-box') multi-source results layout presented to library staff.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://docs.google.com/presentation/d/e/2PACX-1vSkOnG69z2TEquPvkU07X8l3BG0qYYVJT0G80WYDwtdAEIeG5OnAZTAhQJekscwOA/pubembed?start=false&loop=false&delayms=3000",
+      "title": "Bento Box MSU Libraries presentation",
+      "widthPixels": 800,
+      "heightPixels": 450
+    },
+    "capabilities": [
+      "Usability testing of Michigan State University Libraries federated search",
+      "Categorized multi-panel ('bento-box') search-results layout separating books, articles, journals, and guides",
+      "Navigation and WCAG contrast revisions presented to MSU Libraries stakeholders"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Extract participant count, task-completion rates, and observed federated-search failure modes from the slide deck into prose.",
+      "Specify individual responsibilities within the student research team and record library staff disposition of the recommendations."
+    ],
+    "externalReferences": [
+      {
+        "label": "Presentation Deck",
+        "url": "https://docs.google.com/presentation/d/e/2PACX-1vSkOnG69z2TEquPvkU07X8l3BG0qYYVJT0G80WYDwtdAEIeG5OnAZTAhQJekscwOA/pub?start=false&loop=false&delayms=3000"
+      },
+      {
+        "label": "MSU Libraries",
+        "url": "https://lib.msu.edu/"
+      }
+    ]
+  },
+  {
+    "identifier": "digital-scholarship-lab",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Digital Scholarship Lab",
+    "symbol": "🖥️",
+    "systemType": "Web Architecture Redesign",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Dec 2018",
+    "summary": "User research and information-architecture redesign prototype for Michigan State University's Digital Scholarship Lab.",
+    "description": "An undergraduate user-research and website-redesign study completed in December 2018 for Michigan State University's Digital Scholarship Lab, restructuring navigation for lab equipment, reservation procedures, and research consultations.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/Qmxd4FQy87KkFEwWiXwp6Wn8/Digital-Scholarship-Lab?node-id=0-2&embed-host=share",
+      "title": "Digital Scholarship Lab Figma prototype",
+      "widthPixels": 800,
+      "heightPixels": 450
+    },
+    "capabilities": [
+      "User research across faculty and student visitors to the MSU Digital Scholarship Lab",
+      "Restructured navigation for specialized hardware, room reservations, and staff consultations",
+      "Interactive Figma web prototype"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Document participant counts, research instruments, specific navigation failures in the 2018 site, and individual authorship.",
+      "Summarize prototype structural changes in text alongside the embedded Figma frame."
+    ],
+    "externalReferences": [
+      {
+        "label": "Figma Prototype",
+        "url": "https://www.figma.com/proto/Qmxd4FQy87KkFEwWiXwp6Wn8/Digital-Scholarship-Lab?node-id=0-2"
+      },
+      {
+        "label": "MSU Digital Scholarship Lab",
+        "url": "https://lib.msu.edu/dsl"
+      }
+    ]
+  },
+  {
+    "identifier": "h2home",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "H2home",
+    "symbol": "💧",
+    "systemType": "Interface Prototype",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "May 2018",
+    "summary": "Undergraduate mobile-interface prototype for monitoring residential water consumption.",
+    "description": "An undergraduate product-design study completed at Michigan State University in May 2018 combining residential water-consumption analysis with a mobile monitoring prototype.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "our common home"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/VEuNFNQaoIufcLy5renlB4As/H2Home?node-id=0-2&p=f&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=0%3A2&embed-host=share",
+      "title": "H2home mobile prototype",
+      "widthPixels": 375,
+      "heightPixels": 667
+    },
+    "capabilities": [
+      "Residential water-usage breakdown and threshold views",
+      "Interactive mobile Figma prototype"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify assumed metering hardware inputs, consumption baselines, and prototype evaluation results, or move this 2018 coursework record to the Project Archive."
+    ],
+    "externalReferences": [
+      {
+        "label": "Figma Prototype",
+        "url": "https://www.figma.com/proto/VEuNFNQaoIufcLy5renlB4As/H2Home?node-id=0-2&page-id=0%3A1&starting-point-node-id=0%3A2"
+      }
+    ]
+  },
+  {
+    "identifier": "soundwriting",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Soundwriting",
+    "symbol": "🔊",
+    "systemType": "Interface Prototype",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Aug 2018",
+    "summary": "Mobile interface prototype for publishing, navigating, and citing academic audio works.",
+    "description": "An undergraduate interface-design study completed at Michigan State University in August 2018 specifying mobile playback, navigation, and transcript controls for academic audio publications.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "dignity"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/x8RJbWV0TjjAo00KTDRHQw/Sound-Writing?node-id=0-1431&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=0%3A1431&show-proto-sidebar=1&embed-host=share",
+      "title": "Soundwriting Figma prototype",
+      "widthPixels": 375,
+      "heightPixels": 667
+    },
+    "capabilities": [
+      "Timestamped audio navigation and chapter indexing",
+      "Transcript and non-auditory navigation provisions",
+      "Interactive mobile Figma prototype"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify how timestamped citations, annotations, and synchronized transcripts are represented in the prototype, and clarify academic collaborators and evaluation findings."
+    ],
+    "externalReferences": [
+      {
+        "label": "Figma Prototype",
+        "url": "https://www.figma.com/proto/x8RJbWV0TjjAo00KTDRHQw/Sound-Writing?node-id=0-1431&page-id=0%3A1&starting-point-node-id=0%3A1431"
+      }
+    ]
+  },
+  {
+    "identifier": "all-aboard",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "All Aboard",
+    "symbol": "🚂",
+    "systemType": "Instructional Game Prototype",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Jun 2018",
+    "primaryUrl": "https://www.figma.com/file/WZDUSUHeqSbW7HArjMvHe97k/All-Aboard",
+    "summary": "Participatory instructional game prototype developed with Michigan State University, Stanford University, and Teach Access on visual accessibility.",
+    "description": "A participatory instructional game prototype developed in June 2018 across Michigan State University, Stanford University, and Teach Access to instruct students and software practitioners in visual-accessibility barriers and assistive-technology mechanics.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      },
+      {
+        "name": "Stanford University",
+        "accentTone": "red"
+      },
+      {
+        "name": "Teach Access",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "reason"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://embed.figma.com/proto/HWlfLJObTuIAcmiSl8PTh1EC/All-Aboard?content-scaling=fixed&kind=proto&node-id=0-100&page-id=0%3A1&scaling=min-zoom&embed-host=share",
+      "title": "All Aboard instructional prototype",
+      "widthPixels": 375,
+      "heightPixels": 812
+    },
+    "capabilities": [
+      "Co-design sessions conducted across Michigan State University, Stanford University, and Teach Access",
+      "Scenario-based instructional mechanics modeling visual-impairment interaction barriers",
+      "Interactive mobile Figma prototype evaluated in formative user sessions"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Document the participatory design protocol with blind and low-vision contributors, specific WCAG criteria modeled in game tasks, evaluation results, and individual responsibilities across the three participating institutions."
+    ]
+  },
+  {
+    "identifier": "coetic-website-3",
+    "category": "industry",
+    "name": "Coetic Website 3.0",
+    "symbol": "🧱",
+    "systemType": "Web Architecture Redesign",
+    "operationalStatus": "COMPLETED",
+    "externalReferences": [
+      {
+        "label": "Archived CoeticHR Website 3.0",
+        "url": "https://web.archive.org/web/20191121220956/https://coetichr.com/"
+      }
+    ],
+    "releaseDate": "Aug 2019",
+    "summary": "August 2019 navigation and layout restructuring for CoeticHR, subsequently superseded by Website 4.0.",
+    "description": "A website restructuring completed at CoeticHR in August 2019 reorganizing site navigation and component styling prior to the October 2020 Website 4.0 architecture revision.",
+    "organizations": [
+      {
+        "name": "CoeticHR",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "capital"
+      },
+      {
+        "name": "fraternity"
+      }
+    ],
+    "capabilities": [
+      "Site navigation reorganization and visual component standardization (August 2019)",
+      "Superseded in October 2020 by CoeticHR Website 4.0"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Document the structural limitations observed after the August 2019 release that necessitated Website 4.0, or set archived: true so superseded versions reside in the Project Archive."
+    ]
+  },
+  {
+    "identifier": "michigan-avenue-2030",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Michigan Avenue 2030",
+    "symbol": "🏙️",
+    "systemType": "Field Research Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "May 2019",
+    "summary": "Stakeholder field study conducted with Michigan State University and the Michigan Avenue Corridor Improvement Authority.",
+    "description": "An undergraduate field-research study completed in May 2019 with Michigan State University and the Michigan Avenue Corridor Improvement Authority, gathering resident, transit-rider, and business-owner input on proposed corridor development between Lansing and East Lansing.",
+    "organizations": [
+      {
+        "name": "Michigan Avenue Corridor Improvement Authority",
+        "accentTone": "blue"
+      },
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "fraternity"
+      },
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "our common home"
+      }
+    ],
+    "capabilities": [
+      "Stakeholder research planning with the Michigan Avenue Corridor Improvement Authority",
+      "Synthesis of resident and commercial feedback for corridor planning proposals"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify field methods, participant counts, synthesized findings, and resulting planning recommendations, and attach the final report."
+    ],
+    "externalReferences": [
+      {
+        "label": "Michigan Avenue Corridor Authority",
+        "url": "https://www.dotheavenue.com/"
+      }
+    ]
+  },
+  {
+    "identifier": "global-payment-network",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Global Payment Network",
+    "symbol": "💳",
+    "systemType": "Systems Analysis Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Apr 2019",
+    "summary": "Undergraduate technical and interaction analysis of electronic payment clearing and settlement architectures.",
+    "description": "An undergraduate research study completed at Michigan State University in April 2019 mapping card-network authorization, clearing, settlement layers, and payer-facing transaction interfaces.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "labor"
+      },
+      {
+        "name": "fraternity"
+      },
+      {
+        "name": "subsidiarity"
+      },
+      {
+        "name": "dignity"
+      }
+    ],
+    "capabilities": [
+      "System-flow mapping of electronic payment authorization, clearing, and settlement stages",
+      "Comparative analysis of payer-facing checkout and confirmation interfaces"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Attach the written paper or system diagrams and specify which payment networks (card rails, ACH, wire) were analyzed, or assign archived: true."
+    ]
+  },
+  {
+    "identifier": "freedom-of-speech-michigan-state-university",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Freedom of Speech at MSU",
+    "symbol": "🗣️",
+    "systemType": "Institutional Research Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Jun 2018",
+    "summary": "Undergraduate study examining institutional speech policies and public discourse in higher education.",
+    "description": "An undergraduate research study completed at Michigan State University in June 2018 examining institutional policies and campus disputes concerning public discourse and freedom of expression.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "fraternity"
+      },
+      {
+        "name": "dignity"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://docs.google.com/presentation/d/e/2PACX-1vTMZGUYJctcmjZXcKKihEZrte97e6Jsv_idq3OaqehIYZtEpYpRnbHJPCrG78woYYpzZsJt0D1SbPL1/pubembed?start=false&loop=false&delayms=3000",
+      "title": "Freedom of Speech at MSU presentation",
+      "widthPixels": 960,
+      "heightPixels": 569
+    },
+    "capabilities": [],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Populate Capabilities and document the primary policy texts, data sources, and analytical conclusions presented in the embedded slide deck, or assign archived: true."
+    ],
+    "externalReferences": [
+      {
+        "label": "Presentation Deck",
+        "url": "https://docs.google.com/presentation/d/e/2PACX-1vTMZGUYJctcmjZXcKKihEZrte97e6Jsv_idq3OaqehIYZtEpYpRnbHJPCrG78woYYpzZsJt0D1SbPL1/pub?start=false&loop=false&delayms=3000"
+      }
+    ]
+  },
+  {
+    "identifier": "jane-the-brain",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Jane The Brain",
+    "symbol": "🧠",
+    "systemType": "Information Design Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Dec 2018",
+    "primaryUrl": "https://www.figma.com/file/L5vtCesfaLYyz8LVorePmjQx/Jane-the-Brain-Presents-Mental-Health-Awareness",
+    "summary": "Undergraduate information-design campaign directing Michigan State University students to campus mental-health services.",
+    "description": "An undergraduate communication and information-design project completed at Michigan State University in December 2018 mapping campus counseling and mental-health resources for enrolled students.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "the human heart"
+      }
+    ],
+    "capabilities": [
+      "Campus mental-health resource directory and communication materials authored in Figma"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Document student research findings, information-hierarchy decisions, and visual artifacts, or assign archived: true."
+    ]
+  },
+  {
+    "identifier": "allo-redesign",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Allo Redesign",
+    "symbol": "💬",
+    "systemType": "Interface Concept Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Sep 2018",
+    "summary": "September 2018 Material Design interface study examining Google Allo prior to the product's March 2019 discontinuation.",
+    "description": "An undergraduate interface-design study completed at Michigan State University in September 2018 applying 2018 Google Material Theming specifications to the Google Allo messaging client prior to Google's discontinuation of Allo in March 2019.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      }
+    ],
+    "capabilities": [
+      "Application of 2018 Material Theming typography, shape, and bottom-navigation specifications to messaging threads"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Zero external URLs or visual captures are currently attached: attach archived mockups or assign archived: true."
+    ]
+  },
+  {
+    "identifier": "google-assistant-accessibility",
+    "category": "research",
+    "academicDegree": "Bachelor of Arts in Experience Architecture, Michigan State University",
+    "name": "Google Assistant Redesign for the Blind",
+    "symbol": "🦯",
+    "systemType": "Accessibility Study",
+    "operationalStatus": "COMPLETED",
+    "releaseDate": "Mar 2018",
+    "summary": "Accessibility evaluation and non-visual interaction redesign of Google Assistant for blind and low-vision users.",
+    "description": "An undergraduate accessibility research and prototyping study completed at Michigan State University in March 2018 evaluating Google Assistant interaction barriers for blind and low-vision users, producing wireframes, prototypes, usability test observations, and interface recommendations.",
+    "organizations": [
+      {
+        "name": "Michigan State University",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "reason"
+      },
+      {
+        "name": "dignity"
+      }
+    ],
+    "embeddedFrame": {
+      "sourceUrl": "https://docs.google.com/presentation/d/e/2PACX-1vTgDOygXp-gwtTyY7_Dr1iroXnaxi5i_bOgEbBTL4FXsOLxQfGCuUbu2NheKf1zMiMauSceyuCFKtf2/pubembed?start=false&loop=false&delayms=3000",
+      "title": "Google Assistant Redesign for the Blind presentation",
+      "widthPixels": 960,
+      "heightPixels": 569
+    },
+    "capabilities": [],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Populate Capabilities with the specific TalkBack, auditory-cue, and non-visual error-recovery changes proposed in the study.",
+      "Extract participant count, tested tasks, and observed failure modes from the presentation deck into prose."
+    ],
+    "externalReferences": [
+      {
+        "label": "Presentation Deck",
+        "url": "https://docs.google.com/presentation/d/e/2PACX-1vTgDOygXp-gwtTyY7_Dr1iroXnaxi5i_bOgEbBTL4FXsOLxQfGCuUbu2NheKf1zMiMauSceyuCFKtf2/pub?start=false&loop=false&delayms=3000"
+      }
+    ]
+  },
+  {
+    "identifier": "food-inspections-online-postings",
+    "category": "government",
+    "name": "Food Inspections Online Postings",
+    "symbol": "🛒",
+    "systemType": "Public Web Portal Modernization",
+    "externalReferences": [
+      {
+        "label": "MiSAFE Public Portal",
+        "url": "https://www2.mda.state.mi.us/MiSafe/Default"
+      }
+    ],
+    "operationalStatus": "OPERATIONAL",
+    "releaseDate": "Apr 2025",
+    "summary": "WCAG 2.1 Level AA and One State, One Brand modernization of Michigan's statewide food-establishment inspection portal.",
+    "description": "MiSAFE (Food Inspections Online Postings) is the Michigan Department of Agriculture and Rural Development's public web portal publishing inspection reports filed since April 2022 for grocery stores, food processors, food warehouses, and convenience stores across Michigan, searchable by establishment name, street address, or municipality. In April 2025, the public interface was re-engineered to conform to WCAG 2.1 Level AA accessibility criteria ahead of federal ADA Title II enforcement deadlines and aligned with State of Michigan One State, One Brand specifications.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Agriculture and Rural Development",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "the general welfare"
+      }
+    ],
+    "capabilities": [
+      "WCAG 2.1 Level AA accessibility conformance ahead of federal ADA Title II enforcement deadlines",
+      "Alignment with State of Michigan One State, One Brand visual and interaction specifications",
+      "Public search over statewide food-establishment inspection reports by name, street address, and municipality",
+      "Coverage of retail grocery stores, food processors, food warehouses, and convenience stores inspected since April 2022"
+    ]
+  },
+  {
+    "identifier": "well-record-retrieval-system",
+    "category": "government",
+    "name": "Well Record Retrieval System",
+    "symbol": "🚰",
+    "systemType": "Public Web Portal Modernization",
+    "externalReferences": [
+      {
+        "label": "EGLE Well Logs Portal",
+        "url": "https://www.egle.state.mi.us/well-logs/"
+      }
+    ],
+    "operationalStatus": "OPERATIONAL",
+    "releaseDate": "Apr 2026",
+    "summary": "WCAG 2.1 Level AA public retrieval interface for more than one million Michigan water-well, pump, and plugging records.",
+    "description": "The Well Record Retrieval System provides public search access to more than one million water-well, pump, and abandoned-well plugging records submitted electronically through Wellogic since 2000, supplying data consumed downstream by Michigan's Water Well Viewer, Drinking Water GIS, and the Water Withdrawal Assessment Tool. Completed in April 2026, the public retrieval interface was rebuilt to satisfy WCAG 2.1 Level AA accessibility criteria prior to federal deadlines and to conform to State of Michigan One State, One Brand design standards.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our common home"
+      },
+      {
+        "name": "the general welfare"
+      }
+    ],
+    "capabilities": [
+      "WCAG 2.1 Level AA accessibility conformance prior to federal ADA Title II enforcement deadlines",
+      "Alignment with State of Michigan One State, One Brand design specifications",
+      "Public search and retrieval across over one million Wellogic well, pump, and plugging records filed since 2000",
+      "Shared data foundation feeding Michigan Water Well Viewer, Drinking Water GIS, and the Water Withdrawal Assessment Tool"
+    ]
+  },
+  {
+    "identifier": "operator-training-certification-system",
+    "category": "government",
+    "name": "Operator Training and Certification Information System (OTCIS)",
+    "symbol": "🏅",
+    "systemType": "Public Web Portal Modernization",
+    "operationalStatus": "IN DEVELOPMENT",
+    "releaseDate": "",
+    "summary": "Modernization of Michigan EGLE's drinking-water operator registry, continuing-education directory, and certification system.",
+    "description": "The Operator Training and Certification Information System (OTCIS) is the Michigan Department of Environment, Great Lakes, and Energy's public directory and administrative platform covering approximately 5,000 certified drinking-water operators across Michigan. The system supports public lookup by operator name and Water Supply Serial Number (WSSN), publishes Advisory Board-approved continuing-education courses, and supports EGLE's Operator Training and Certification Unit in processing more than 1,000 annual renewals and biannual examinations across four license classifications. Ongoing modernization migrates the application to current web infrastructure conforming to WCAG 2.1 Level AA and One State, One Brand specifications.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our common home"
+      },
+      {
+        "name": "labor"
+      }
+    ],
+    "capabilities": [
+      "Public search across approximately 5,000 certified drinking-water operators statewide",
+      "Lookup by Water Supply Serial Number (WSSN) and operator name",
+      "Directory of Advisory Board-approved continuing-education courses",
+      "WCAG 2.1 Level AA accessibility remediation and One State, One Brand interface alignment"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify individual design and engineering deliverables within the OTCIS modernization effort.",
+      "Record the scheduled release date and attach sanitized workflow diagrams for WSSN lookup and license renewal.",
+      "Document remediated WCAG 2.1 Level AA defects and measured task-completion changes."
+    ],
+    "externalReferences": [
+      {
+        "label": "OTCIS Portal",
+        "url": "https://www.egle.state.mi.us/otcis/"
+      },
+      {
+        "label": "EGLE Operator Certification Program",
+        "url": "https://www.michigan.gov/egle/about/organization/drinking-water-and-environmental-health/drinking-water-operator-certification"
+      }
+    ]
+  },
+  {
+    "identifier": "burn-permits",
+    "category": "government",
+    "name": "Burn Permits",
+    "symbol": "🔥",
+    "systemType": "Public Web Portal Modernization",
+    "externalReferences": [
+      {
+        "label": "DNR Burn Permits Portal",
+        "url": "https://www.dnr.state.mi.us/burnpermits/"
+      }
+    ],
+    "operationalStatus": "OPERATIONAL",
+    "releaseDate": "Apr 2026",
+    "summary": "WCAG 2.1 Level AA replacement of Michigan DNR's statewide daily open-burning status lookup.",
+    "description": "The Michigan Department of Natural Resources Burn Permits portal reports daily county- and township-level open-burning authorization for residential yard waste and debris. Released in April 2026, the modernized interface replaced a non-accessible image-map selector with keyboard-accessible county and township select controls, introduced a mobile daily-status query flow, clarified distinct statutory rules between the northern and southern Lower Peninsula, and achieved WCAG 2.1 Level AA and One State, One Brand conformance.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Natural Resources",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our common home"
+      },
+      {
+        "name": "domestic tranquility"
+      }
+    ],
+    "capabilities": [
+      "Replacement of legacy clickable map with keyboard- and screen-reader-accessible county and township select controls",
+      "Responsive daily open-burning status lookup distinguishing northern and southern Lower Peninsula statutory rules",
+      "WCAG 2.1 Level AA accessibility conformance prior to federal enforcement deadlines",
+      "Alignment with State of Michigan One State, One Brand design specifications"
+    ]
+  },
+  {
+    "identifier": "intentional-conversation-database",
+    "category": "government",
+    "name": "Intentional Conversation Database (ICDB)",
+    "symbol": "🤝",
+    "systemType": "Internal Enterprise Modernization",
+    "operationalStatus": "IN DEVELOPMENT",
+    "summary": "Infrastructure and interface modernization of MDARD's internal supervisor-employee performance documentation system.",
+    "description": "The Intentional Conversation Database (ICDB) is the Michigan Department of Agriculture and Rural Development's internal human-resources application for recording supervisor-employee check-ins, goal reviews, policy acknowledgments, and pay-period performance documentation. Ongoing modernization replaces higher-cost legacy hosting infrastructure and updates supervisor and employee workflows to conform to State of Michigan accessibility and interface standards.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Agriculture and Rural Development",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "labor"
+      },
+      {
+        "name": "dignity"
+      }
+    ],
+    "capabilities": [
+      "Structured documentation of supervisor-employee check-ins, goal reviews, and pay-period records",
+      "Migration from legacy hosting infrastructure to lower-cost state-standard platform architecture",
+      "Interface revision aligned with State of Michigan WCAG 2.1 Level AA and One State, One Brand specifications"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify individual responsibilities across user research, workflow architecture, and frontend implementation.",
+      "Record target release date and attach redacted workflow diagrams (internal portal is not publicly reachable).",
+      "Quantify hosting-cost reduction or documentation-turnaround changes once measured."
+    ]
+  },
+  {
+    "identifier": "fisheries-information-system-hub",
+    "category": "government",
+    "name": "Fisheries Information System Hub (FISH)",
+    "symbol": "🐟",
+    "systemType": "Regulatory Portal Modernization",
+    "externalReferences": [
+      {
+        "label": "Michigan DNR FISH Portal",
+        "url": "https://www.michigandnr.com/fish"
+      }
+    ],
+    "operationalStatus": "IN DEVELOPMENT",
+    "summary": "Electronic harvest-reporting and regulatory workflow modernization for Michigan's commercial, charter, and wholesale fisheries.",
+    "description": "The Fisheries Information System Hub (FISH) is the Michigan Department of Natural Resources' regulatory reporting platform for commercial, charter, and wholesale fishing operators, replacing paper catch logs with electronic harvest reporting, verification, and compliance tracking. Modernization work revises reporting forms and staff verification views for conformance with state usability and accessibility standards.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Natural Resources",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our common home"
+      }
+    ],
+    "capabilities": [
+      "Electronic harvest reporting across commercial, charter, and wholesale fishery classifications",
+      "DNR staff harvest-verification and compliance record-management workflows",
+      "Form validation and accessibility revisions supporting paper-to-electronic transition"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify the exact reporting forms, validation rules, or accessibility components authored.",
+      "Record milestone dates and document field constraints for commercial and charter operators (mobile viewports, intermittent connectivity)."
+    ]
+  },
+  {
+    "identifier": "water-withdrawal-assessment-tool",
+    "category": "government",
+    "name": "Water Withdrawal Assessment Tool (WWAT)",
+    "symbol": "🌊",
+    "systemType": "Regulatory Portal Modernization",
+    "externalReferences": [
+      {
+        "label": "EGLE WWAT Portal",
+        "url": "https://egle.state.mi.us/wwat/home"
+      }
+    ],
+    "operationalStatus": "OPERATIONAL",
+    "releaseDate": "Apr 2025",
+    "summary": "Regulatory screening and hydrogeological assessment portal administering Michigan's Great Lakes Compact water-withdrawal obligations.",
+    "description": "The Water Withdrawal Assessment Tool (WWAT) administers Michigan's statutory screening process for proposed large-quantity water withdrawals under the Great Lakes–St. Lawrence River Basin Water Resources Compact. Following institutional transfer of the system from Michigan State University to the Michigan Department of Environment, Great Lakes, and Energy, initial platform modernization shipped in April 2025, followed by a September 2025 release integrating MiLogin authentication, watershed allocation tables, and site-specific hydrogeological inputs including transmissivity and storativity.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our common home"
+      },
+      {
+        "name": "justice"
+      }
+    ],
+    "capabilities": [
+      "Statutory screening of proposed large-quantity water withdrawals under the Great Lakes Compact",
+      "Platform modernization following operational transfer from Michigan State University to EGLE",
+      "Watershed allocation tables and neighboring-withdrawal visibility",
+      "Support for site-specific transmissivity and storativity inputs and MiLogin single sign-on"
+    ]
+  },
+  {
+    "identifier": "michigan-forest-inventory",
+    "category": "government",
+    "name": "Michigan Forest Inventory (MiFI)",
+    "symbol": "🌲",
+    "systemType": "Geospatial Inventory Modernization",
+    "operationalStatus": "IN DEVELOPMENT",
+    "externalReferences": [
+      {
+        "label": "MiFI Open Data Compartments",
+        "url": "https://gis-midnr.opendata.arcgis.com/datasets/michigan-forest-inventory-compartments/explore?showTable=true"
+      }
+    ],
+    "summary": "Ongoing platform maintenance and interface updates for the Michigan DNR's state-forest compartment inventory and timber-sale system.",
+    "description": "The Michigan Forest Inventory (MiFI) is the Michigan Department of Natural Resources Forest Resources Division's web and mobile field-inventory platform managing compartment stand data, silvicultural treatment prescriptions, and commercial timber sales across approximately 4 million acres of state forest (80 foresters inventorying roughly 400,000 acres per year). Originally deployed in 2015 to replace paper field sheets — a transition that increased field area surveyed per visit by 30% and advanced timber-sale forecasting by two months — the system receives ongoing interface and platform updates to maintain field reliability and state standards alignment.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Natural Resources",
+        "accentTone": "green"
+      }
+    ],
+    "principles": [
+      {
+        "name": "our common home"
+      }
+    ],
+    "capabilities": [
+      "Stand-level inventory, silvicultural treatment planning, and commercial timber-sale management across state forest compartments",
+      "Mobile field data-collection workflows used by approximately 80 DNR foresters across 400,000 acres annually",
+      "Ongoing platform and interface updates maintaining the 2015 NASCIO-recognized digital inventory system"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Enumerate the specific post-2025 modules, GIS views, or accessibility updates authored, distinct from the 2015 paper-to-digital deployment metrics.",
+      "Record milestone dates and attach sanitized workflow diagrams."
+    ]
+  },
+  {
+    "identifier": "miehdwis",
+    "category": "government",
+    "name": "MiEHDWIS",
+    "symbol": "📋",
+    "systemType": "Regulatory Portal Modernization",
+    "operationalStatus": "IN DEVELOPMENT",
+    "externalReferences": [
+      {
+        "label": "MiEHDWIS Portal",
+        "url": "https://miehdwis.michigan.gov/"
+      }
+    ],
+    "summary": "Consolidated permitting, licensing, and compliance-reporting portal for EGLE's Drinking Water and Environmental Health Division.",
+    "description": "The Michigan Environmental Health and Drinking Water Information System (MiEHDWIS) consolidates permitting, licensing, compliance monitoring, and agency messaging for the Michigan Department of Environment, Great Lakes, and Energy's Drinking Water and Environmental Health Division across community water supplies, campgrounds, public swimming pools, and septage haulers, coordinating review workflows between EGLE and local health departments.",
+    "organizations": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "our posterity"
+      }
+    ],
+    "capabilities": [
+      "Unified submission portal for permits, licenses, sample monitoring reports, and compliance filings",
+      "Coverage across community water supplies, campgrounds, public swimming pools, and septage haulers",
+      "Application status tracking and bidirectional EGLE and local-health-department review workflows"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify the individual permit/compliance modules, WCAG 2.1 Level AA remediations, or form components authored.",
+      "Record phase release dates and attach sanitized submission-flow diagrams."
+    ]
+  },
+  {
+    "identifier": "digital-standards",
+    "category": "government",
+    "name": "Digital Standards",
+    "symbol": "⚖️",
+    "systemType": "Design and Accessibility Governance",
+    "operationalStatus": "OPERATIONAL",
+    "primaryUrl": "https://www.michigan.gov/som/digitalstandards",
+    "summary": "Mandatory statewide web, mobile, and accessibility standards (WCAG 2.1 Level AA) administered by Michigan DTMB.",
+    "description": "The State of Michigan Digital Standards for Websites and Applications establish mandatory baseline requirements across executive-branch departments for state-built websites, web applications, mobile applications, and vendor-supplied software. Administered by the Department of Technology, Management and Budget under One State, One Brand across properties receiving approximately 38 million monthly visits, Version 2.0 codified WCAG 2.1 Level AA as the statewide accessibility requirement ahead of federal ADA Title II deadlines. Agency modernization work across MDARD, EGLE, and DNR applied and fed implementation findings back into these standards.",
+    "organizations": [
+      {
+        "name": "State of Michigan",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "justice"
+      }
+    ],
+    "capabilities": [
+      "Codification of WCAG 2.1 Level AA across state-built and vendor-supplied web and mobile applications",
+      "Mandatory governance baseline across Michigan.gov properties (~38 million monthly visits)",
+      "Operational application across MDARD, EGLE, and DNR portal modernizations"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Specify which Version 2.0 sections, audit checklists, or agency review cycles received direct authored contributions versus downstream compliance implementation.",
+      "Record effective dates for Version 2.0."
+    ]
+  },
+  {
+    "identifier": "digital-guidelines",
+    "category": "government",
+    "name": "Digital Guidelines",
+    "symbol": "🎨",
+    "systemType": "Design System",
+    "operationalStatus": "OPERATIONAL",
+    "externalReferences": [
+      {
+        "label": "Michigan Digital Guidelines",
+        "url": "https://digitalguidelines.michigan.gov/"
+      }
+    ],
+    "summary": "State of Michigan design system pairing WCAG 2.1 Level AA interface components with Figma libraries and token specifications.",
+    "description": "Michigan's Digital Guidelines serves as the component and visual specification layer implementing the State of Michigan Digital Standards. It provides WCAG 2.1 Level AA user-interface components, color and typography tokens, focus-indicator specifications, and Figma component libraries used across state agency web applications.",
+    "organizations": [
+      {
+        "name": "State of Michigan",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "unity"
+      }
+    ],
+    "capabilities": [
+      "WCAG 2.1 Level AA component specifications with keyboard focus states and contrast-verified color tokens",
+      "Shared Figma design libraries and prebuilt frontend component patterns",
+      "Applied across MDARD, EGLE, and DNR modernization deployments under One State, One Brand"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Enumerate specific components, token definitions, Figma variants, or accessibility defect reports contributed directly to Digital Guidelines.",
+      "Record version dates and number of agency deployments consuming those patterns."
+    ]
+  },
+  {
+    "identifier": "one-state-one-brand",
+    "category": "government",
+    "name": "One State, One Brand",
+    "symbol": "🧤",
+    "systemType": "Statewide Design Program",
+    "primaryUrl": "https://www.nascio.org/wp-content/uploads/2023/08/MI_Digital-Services_Government-to-Citizen.pdf",
+    "operationalStatus": "OPERATIONAL",
+    "summary": "Michigan DTMB's statewide program unifying visual identity, MiLogin authentication, and WCAG 2.1 Level AA accessibility across executive agencies.",
+    "description": "One State, One Brand is the Michigan Department of Technology, Management and Budget's statewide program standardizing visual identity, navigation conventions, MiLogin single sign-on, legacy-application replacement, and WCAG 2.1 Level AA accessibility across state executive agencies (~38 million monthly website visits). Portal modernizations delivered for MDARD, EGLE, and DNR execute under this program.",
+    "organizations": [
+      {
+        "name": "State of Michigan",
+        "accentTone": "blue"
+      }
+    ],
+    "principles": [
+      {
+        "name": "dignity"
+      },
+      {
+        "name": "unity"
+      }
+    ],
+    "capabilities": [
+      "Cross-agency visual identity, navigation, and accessibility standardization across Michigan.gov",
+      "Integration with MiLogin statewide single sign-on and legacy portal replacement",
+      "Umbrella program governing MDARD, EGLE, and DNR application modernizations"
+    ],
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Distinguish DTMB's multi-year statewide program history from the specific 2025–2026 agency modernizations (MiSAFE, WRRS, Burn Permits, WWAT, OTCIS, ICDB, FISH, MiEHDWIS) delivered under it.",
+      "Clarify the relationship among One State, One Brand (program), Digital Standards (policy), and Digital Guidelines (component library)."
+    ]
+  },
+  {
+    "identifier": "fruitful",
+    "category": "custom",
+    "name": "Fruitful",
+    "symbol": "🍇",
+    "systemType": "iOS Application",
+    "operationalStatus": "IN DEVELOPMENT",
+    "summary": "An on-device iOS application combining sympto-thermal fertility charting, gestational symptom logging, and child-development records over Apple HealthKit.",
+    "description": "A local-first native iOS application uniting sympto-thermal Natural Family Planning charting, gestational symptom-severity logging, and child-development records on Apple HealthKit. Implemented in 5 Swift modules (~2,920 lines of code) using SwiftUI, @Observable stores, Swift Concurrency, and Swift Charts with zero cloud servers and zero third-party dependencies.",
+    "organizations": [
+      {
+        "name": "MJGZL",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "life"
+      },
+      {
+        "name": "our posterity"
+      },
+      {
+        "name": "the human heart"
+      }
+    ],
+    "capabilities": [
+      "100% on-device storage over Apple HealthKit and UserDefaults JSON across 5 Swift modules (~2,920 lines of code) with zero third-party libraries",
+      "@MainActor @Observable domain stores executing 7-way concurrent async let HealthKit snapshot queries and verified batch symptom writes",
+      "Sympto-thermal charting store with day-normalized non-destructive merges and explicit 4-state EntrySource provenance labels",
+      "Swift Charts basal body temperature plot enforcing 0.5°F axis quantization, 95.0–100.5°F clamping, >= 1.5°F span, and dual color + area phase encoding",
+      "Parametric SwiftUI vector tree illustrations (6-stage TreeGrowthBadge), 42-stage child-development table, and deterministic Settings preview overrides"
+    ],
+    "releaseDate": "",
+    "unpublished": false,
+    "caseStudy": "# Fruitful: On-Device Reproductive Health, Gestational Symptom, and Child Development Specification\n\n> **System Metadata**  \n> **Identifier:** `archangel-laboratories.fruitful` (`v1.0`) · **Organization:** Archangel Laboratories (commissioned by MJGZL)  \n> **Technology Stack:** Swift · SwiftUI · `@Observable` (Observation) · Swift Concurrency (`MainActor` default isolation) · Apple HealthKit · Swift Charts  \n> **Codebase Size:** 5 Swift source modules (~2,920 lines of code) · 0 third-party dependencies · 100% on-device storage  \n> **Repository Status:** Local Git repository (`6ad0be2`, no public remote configured in `.git/config`). All architectural specifications, defect findings, and interface renderings below derive directly from the inspected Swift source files.\n\n---\n\n## 1. Domain Scope and Architectural Constraints\n\nCommercial reproductive health applications commonly transmit biometric observations to vendor servers, apply opaque prediction models to cycle state, and separate fertility charting, pregnancy logging, and child development records into distinct products.\n\n**Fruitful** consolidates those three longitudinal phases into a single native Apple application with zero cloud infrastructure and zero third-party SDKs, storing biometric samples in **Apple HealthKit** and supplemental structured records on the device:\n\n1. **Sympto-Thermal Natural Family Planning Charting:** Records waking basal body temperature, cervical mucus observations, vaginal bleeding, intercourse, and text notes while preserving per-day record provenance (`EntrySource`).\n2. **Gestational Week Tracking and Symptom Logging:** Displays gestational week context alongside bidirectional Apple HealthKit symptom-severity reading and batch writing across 8 symptom categories.\n3. **Child Development Profiles:** Stores per-child profiles sorted in reverse chronological order, pairing parametric vector growth stages (`TreeGrowthBadge`) with a 42-bucket developmental text table spanning birth through adolescence.\n\n---\n\n## 2. Deterministic Interface Renderings\n\n> [!NOTE]\n> Because no public remote repository or physical-device screenshot archive is published yet, the renderings below were generated deterministically from the RGB color literals, gradients, parametric vector paths, layout hierarchy, and 14-day synthetic basal body temperature fixture defined in `fertilityApp.swift`, `ContentView.swift`, `NFPChartStore.swift`, and `ChildProfilesStore.swift`.\n\n![Fruitful four-screen deterministic interface overview](/projects/fruitful/fruitful_interface_sequence.png)\n\n### Individual View States\n\n````carousel\n![Screen 1: Initial view with procedural vector tree illustration and Genesis 1:28 inscription](/projects/fruitful/screen_01_initial_state.png)\n<!-- slide -->\n![Screen 2: Fertility view with PeachPhaseBadge, 14-day Swift Charts basal body temperature plot, and provenance-labeled observation rows](/projects/fruitful/screen_02_fertility_charting.png)\n<!-- slide -->\n![Screen 3: Pregnancy view at gestational week 16 with progressive-disclosure symptom severity sliders](/projects/fruitful/screen_03_pregnancy_symptoms.png)\n<!-- slide -->\n![Screen 4: Children view with parametric TreeGrowthBadge stages and age-indexed developmental descriptions](/projects/fruitful/screen_04_children_trees.png)\n<!-- slide -->\n![Screen 5: Settings view exposing deterministic pregnancy-week and cycle-phase preview overrides and HealthKit diagnostics](/projects/fruitful/screen_05_settings_harness.png)\n````\n\n---\n\n## 3. System Architecture\n\nFruitful uses a unidirectional store architecture built on Apple's Observation framework (`@Observable`) with Swift 6 actor-isolation compiler flags (`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and `SWIFT_APPROACHABLE_CONCURRENCY = YES` in `project.pbxproj`). The composition root (`FruitfulApp` in `fertilityApp.swift`) instantiates three `@MainActor @Observable` stores and injects them into the SwiftUI environment.\n\n### 3.1 Architecture Diagram\n\n```mermaid\nflowchart TD\n    subgraph Root[\"Composition Root (fertilityApp.swift)\"]\n        App[\"FruitfulApp (@main)\"]\n        Scene[\"scenePhase Observer (.active -> refresh)\"]\n        Initial[\"FruitfulLaunchView (1.2s Vector View)\"]\n    end\n\n    subgraph Presentation[\"SwiftUI Presentation Layer (ContentView.swift)\"]\n        TabRoot[\"ContentView (TabView + @AppStorage State)\"]\n        Home[\"HomeTab (Fertility / Pregnancy Modes)\"]\n        ChartCard[\"Chart Card (Swift Charts + AddNFPEntrySheet)\"]\n        SymptomCard[\"Symptom Logger Card (LazyVGrid + Severity Sliders)\"]\n        ChildrenTab[\"ChildTrackerTab (TreeGrowthBadge + AddChildSheet)\"]\n        SettingsTab[\"SettingsTab (Preview Overrides + HealthKit Controls + mailto)\"]\n    end\n\n    subgraph Stores[\"@MainActor @Observable Domain Stores\"]\n        HealthStore[\"FertilityHealthStore (14 HK Types, async let Fan-Out, 40-Week Table)\"]\n        ChartStore[\"NFPChartStore (Day-Normalized Upsert, Provenance Merge, Phase Classifier)\"]\n        ChildStore[\"ChildProfilesStore (Calendar Age Calculation, 42-Stage Taxonomy)\"]\n    end\n\n    subgraph Storage[\"On-Device Persistence\"]\n        HealthKit[\"Apple HealthKit Encrypted Store\"]\n        ChartDefaults[\"UserDefaults JSON: nfpChartEntries\"]\n        ChildDefaults[\"UserDefaults JSON: childProfiles\"]\n        AppPreferences[\"@AppStorage: journeyFocus, pregnancyPreviewWeek, cyclePhasePreview\"]\n    end\n\n    App --> Initial\n    App --> Scene\n    App --> TabRoot\n    Scene -->|\"Task { await healthStore.refresh() }\"| HealthStore\n\n    TabRoot --> Home\n    TabRoot --> ChildrenTab\n    TabRoot --> SettingsTab\n    Home --> ChartCard\n    Home --> SymptomCard\n\n    Home -->|\"Reads snapshot, symptomSelections\"| HealthStore\n    SymptomCard -->|\"saveSymptoms() batch write\"| HealthStore\n    ChartCard -->|\"Reads chartEntries; writes addEntry()\"| ChartStore\n    Home -->|\"loadRecentNFPObservations(days: 40)\"| HealthStore\n    HealthStore -->|\"ImportedObservation[] merge\"| ChartStore\n    ChildrenTab -->|\"Create / Read / Update / Delete\"| ChildStore\n    SettingsTab -->|\"requestAccess() / refresh()\"| HealthStore\n    SettingsTab -->|\"Bindings\"| AppPreferences\n    TabRoot <--> AppPreferences\n\n    HealthStore <-->|\"HKSampleQueryDescriptor and save()\"| HealthKit\n    ChartStore <-->|\"JSONEncoder / JSONDecoder\"| ChartDefaults\n    ChildStore <-->|\"JSONEncoder / JSONDecoder\"| ChildDefaults\n```\n\n### 3.2 Module Inventory\n\n| Source File | Lines of Code | Responsibility | Persistence Boundary |\n| :--- | :---: | :--- | :--- |\n| `fertilityApp.swift` | 221 | Composition root, environment store injection, `scenePhase` foreground refresh trigger, and `TreeWithAppleIllustration` / `BranchShape` vector splash view. | SwiftUI `ScenePhase` |\n| `FertilityHealthStore.swift` | 735 | Five-state HealthKit authorization state machine, 7-way `async let` snapshot query, 15-to-45-day outlier-filtered cycle-length estimator, 40-day biometric import bridge, batch symptom writer, and 40-week gestational fruit-scale lookup. | Apple HealthKit (6 reproductive + 8 symptom sample types) |\n| `NFPChartStore.swift` | 305 | Charting data model (`ChartEntry`, `EntrySource`, `CyclePhase`), day-normalized conflict-preserving merge, 6-day rolling baseline `+0.3°F` thermal-shift classifier, and 14-day synthetic biphasic fixture. | `UserDefaults` JSON (`nfpChartEntries`) |\n| `ChildProfilesStore.swift` | 202 | Multi-child record management, reverse-chronological sorting, `Calendar` year/month age computation, and 42-stage developmental description lookup. | `UserDefaults` JSON (`childProfiles`) |\n| `ContentView.swift` | 1,627 | Three-tab navigation container, `JourneyFocus` mode switching, Swift Charts basal body temperature plot, progressive symptom logger, parametric `TreeGrowthBadge` and `PeachPhaseBadge`, and Settings preview overrides. | `@AppStorage` preferences + `mailto:` URL handling |\n\n---\n\n## 4. State, Concurrency, Provenance, and Chart Specifications\n\n### 4.1 Property-Level Observation and Actor Isolation\nUsing `@Observable` instead of `ObservableObject` / `@Published` restricts SwiftUI view invalidation to the exact properties read inside each view's `body`, preventing full-screen chart redraws when high-frequency state (such as `SymptomSeveritySlider` positions) changes. Default `MainActor` isolation enforces compile-time actor safety across HealthKit completion boundaries without manual `DispatchQueue.main.async` dispatch.\n\n### 4.2 Parallel HealthKit Snapshot Queries and Read-After-Write Verification\n`FertilityHealthStore.refresh()` (`FertilityHealthStore.swift`) executes 7 `HKSampleQueryDescriptor` reads concurrently via `async let` and assigns a single immutable `FertilitySnapshot` value:\n\n```mermaid\nsequenceDiagram\n    actor User\n    participant App as FruitfulApp / HomeTab\n    participant HS as FertilityHealthStore (@MainActor)\n    participant HK as Apple HealthKit Store\n    participant NS as NFPChartStore\n\n    User->>App: Enter foreground (scenePhase == .active)\n    App->>HS: await healthStore.refresh()\n    par 7-Way Concurrent Query Fan-Out (async let)\n        HS->>HK: Latest menstrualFlow (limit 1)\n        HS->>HK: Latest ovulationTestResult (limit 1)\n        HS->>HK: Latest cervicalMucusQuality (limit 1)\n        HS->>HK: Latest basalBodyTemperature (limit 1)\n        HS->>HK: Recent 24 menstrualFlow samples (interval estimator)\n        HS->>HK: Latest pregnancy sample (gestational week)\n        HS->>HK: Latest pregnancyTestResult (limit 1)\n    end\n    HK-->>HS: HKSample results\n    HS->>HS: Assign FertilitySnapshot + refresh timestamp\n    HS->>HK: Read current-day severities across 8 symptom types\n    HK-->>HS: Populate symptomSelections dictionary\n\n    Note over App,NS: HomeTab .task Synchronization\n    App->>HS: await loadRecentNFPObservations(days: 40)\n    HS->>HK: Read 40-day basalBodyTemperature, cervicalMucus, menstrualFlow\n    HK-->>HS: Samples grouped by startOfDay and converted to °F\n    HS-->>App: [ImportedObservation]\n    App->>NS: importHealthObservations(observations)\n    NS->>NS: Coalesce by calendar day, retain manual notes/intercourse, set .combined\n```\n\nOn write, `saveSymptoms()` batches selected severities into `[HKCategorySample]`, awaits `healthStore.save(samples)`, and re-queries `symptomSelections` from HealthKit rather than updating UI state optimistically.\n\n### 4.3 Provenance State Machine and Non-Destructive Day Merging\n`NFPChartStore.importHealthObservations(_:)` (`NFPChartStore.swift`) coalesces observations by `Calendar.current.startOfDay` so imported HealthKit biometrics never overwrite manual text notes or intercourse flags, tracking provenance explicitly via `EntrySource`:\n\n```mermaid\nstateDiagram-v2\n    [*] --> manual: AddNFPEntrySheet saved with no prior record for date\n    [*] --> healthKit: 40-day HealthKit import creates record for date\n    [*] --> sample: Load Sample Data invoked on empty store\n\n    manual --> combined: HealthKit import merges BBT/mucus/bleeding while retaining notes and intercourse\n    healthKit --> combined: User edits prefilled AddNFPEntrySheet for date\n    sample --> combined: Manual edit or HealthKit import touches sample date\n    combined --> combined: Subsequent manual edit or HealthKit import\n```\n\n`AddNFPEntrySheet` observes the selected date (`.onChange(of: date, initial: true)`, `prefill(from:)`) to populate existing fields automatically, and `NFPEntryRow` renders the `EntrySource` label (`\"Manual entry\"`, `\"Imported from Apple Health\"`, `\"Apple Health + manual\"`, or `\"Sample data\"`).\n\n### 4.4 Basal Body Temperature Axis Constraints (`ContentView.swift`)\nBecause ovulatory basal body temperature shifts measure `0.3°F` to `0.8°F`, unconstrained axis scaling either compresses the shift across a wide range or magnifies `0.1°F` thermometer variance. `nfpTemperatureDomain` enforces four invariants:\n1. **Half-Degree Quantization:** Extrema are padded by `±0.2°F` and snapped to `0.5°F` increments (`floor((min - 0.2) * 2) / 2` and `ceil((max + 0.2) * 2) / 2`) aligned with dashed `nfpTemperatureAxisMarks`.\n2. **Physiological Bounds:** Domain bounds clamp to `95.0...100.5°F`.\n3. **Minimum Vertical Span:** Enforces `upperBound - lowerBound >= 1.5°F` when few observations exist.\n4. **Dual Visual Encoding:** Overlays a Catmull-Rom `LineMark` with `PointMark` symbols encoding inferred `CyclePhase` redundantly through both color and symbol area (`90 pt²` amber for ovulation, `70 pt²` rose for menstruation, `60 pt²` sage and forest green for follicular and luteal phases).\n\n### 4.5 Progressive Disclosure, Parametric Vector Graphics, and Preview Harnesses\n- **Symptom Matrix (`symptomLoggerCard`):** Displays 8 compact toggle controls in an adaptive `LazyVGrid` (`GridItem(.adaptive(minimum: 140))`); selecting a symptom initializes severity to `.mild` and expands a 4-step `SymptomSeveritySlider` (`Not present`, `Mild`, `Moderate`, `Severe`).\n- **Parametric Vector Views:** `TreeWithAppleIllustration` (`fertilityApp.swift`) and `TreeGrowthBadge` (`ContentView.swift`) construct resolution-independent `Shape`, `Path`, and `RadialGradient` trees parameterized by a 6-stage `TreeGrowthStage` enumeration (`trunkHeight` `46` to `94 pt`, `canopySize` `56` to `124 pt`, `1` to `6` accent leaves), requiring zero raster assets.\n- **Deterministic Settings Preview Overrides (`SettingsTab`):** `@AppStorage` overrides (`pregnancyPreviewWeek: 0...40`, `cyclePhasePreview: automatic | menstruation | follicular | ovulation | luteal`) and `seedSampleDataIfNeeded()` allow deterministic inspection of all cycle and gestational states without modifying live HealthKit data or exposing protected health information during review.\n\n---\n\n## 5. Code-Level Audit: Trade-Offs, Verified Defects, and v2 Remediation\n\nSource inspection of the v1 codebase identifies seven architectural trade-offs and implementation defects:\n\n| Subsystem | Current v1 Implementation | Identified Defect or Boundary Condition | Planned v2 Remediation |\n| :--- | :--- | :--- | :--- |\n| **1. Local Persistence** | HealthKit for biometrics; `UserDefaults` JSON arrays for `nfpChartEntries` and `childProfiles`. | `UserDefaults` rewrites the full JSON array on every mutation (`O(n)` write amplification), lacks schema migration, and provides no user-initiated backup or export. | Migrate local stores to SwiftData / SQLite with `SchemaMigrationPlan`, optional encrypted CloudKit sync, and CSV / JSON-LD / HL7 FHIR export. |\n| **2. Domain Engine and Temperature Units** | Phase classification is duplicated between `makeCyclePhaseInfo` (`ContentView.swift`) and `NFPChartStore.phase(for:)`. | **Two verified defects:** (a) `FertilityHealthStore.swift` L398–399 formats basal body temperature in `°C` while `NFPChartStore.swift` L241 converts and stores `°F`; (b) `makeCyclePhaseVisualState` checks `.contains(\"menstruation\")` whereas live inference returns `\"Menstrual phase\"` (L201), causing live menstrual snapshots to render `.follicular` styling. | Consolidate into a single `CycleDomainEngine` module using typed `CyclePhase` enumerations and `Measurement<UnitTemperature>` formatted for `Locale.current`. |\n| **3. Concurrency Side Effects** | 7-way `async let` in `refresh()`, sequential loop in `loadTodaySymptomSelections()`, and 3 sequential awaits in `loadRecentNFPObservations()`. | In `refresh()` (`FertilityHealthStore.swift`), `loadLatestPregnancy()` mutates `currentPregnancyWeek` as a side effect while `FertilitySnapshot` reads `currentPregnancyWeek` in the same initializer argument list, coupling correctness to argument evaluation order; sequential symptom reads add IPC latency. | Return a pure `(summary: String, week: Int?)` tuple from `loadLatestPregnancy()`, parallelize the 8 symptom queries via `withThrowingTaskGroup`, and parallelize the 3 NFP queries via `async let`. |\n| **4. Sympto-Thermal Rule Precision** | Classifies ovulation from a `+0.3°F` rise over a 6-day mean (`>= 3` prior temperatures); anchors cycle start to `entries.last(where: heavy \\|\\| medium)`. | `entries.last(where:)` (`NFPChartStore.swift`) anchors Cycle Day 1 to the *final* bleeding day rather than the *initial* day of a contiguous menstrual episode, omits a horizontal coverline `RuleMark`, and does not require 3 consecutive elevated temperatures per Sensiplan or SymptoPro criteria. | Detect contiguous bleeding blocks so Day 1 anchors to episode onset, render an explicit coverline `RuleMark`, and implement selectable Sensiplan, Creighton, or Billings rule sets with non-diagnostic notices. |\n| **5. View File Partitioning and Dark Color Scheme** | All presentation views and RGB color constants reside in the 1,627-line `ContentView.swift`. | Fixed RGB literals (`Color(red:...)`) do not adapt to Dark Mode or Increased Contrast settings and have not been verified against WCAG 2.1 contrast thresholds. | Partition `ContentView.swift` into per-feature modules (`Fertility`, `Pregnancy`, `Children`, `Settings`) backed by Asset Catalog semantic color sets verified for Light, Dark, and Increased Contrast schemes. |\n| **6. Non-Visual Accessibility and Motor Input** | Uses standard SwiftUI `Form`, `Picker`, `Slider`, and Dynamic Type text styles. | `PeachPhaseBadge`, `TreeGrowthBadge`, and the Swift Charts plot lack explicit `.accessibilityLabel`, `.accessibilityValue`, and `AXChartDescriptorRepresentable` audio-graph descriptors; `symptomBubble` horizontal padding can clip at `AX3`–`AX5` sizes; selecting `0.1°F` steps on a 55-position slider requires fine motor precision. | Implement `AXChartDescriptorRepresentable`, add accessibility labels on vector badges, replace fixed BBT slider entry with a numeric keypad and `Stepper`, and verify layouts at `.accessibilityExtraExtraExtraLarge`. |\n| **7. macOS Compilation Guards** | Target declares `iphoneos`, `macosx`, and `xros` in `project.pbxproj`. | `ToolbarItem(placement: .topBarTrailing)` (L102) and `.navigationBarTitleDisplayMode(.inline)` (L855, L1198) fail compilation when targeting macOS without `#if !os(macOS)` conditional compilation guards. | Guard iOS-specific modifiers with `#if !os(macOS)`, provide a macOS `NavigationSplitView` shell, and run automated builds across iOS, macOS, and visionOS destinations. |\n\n> [!TIP]\n> **Unit Test Seam for v2:** Extracting a `HealthKitProviding` protocol over `HKHealthStore` isolates `FertilityHealthStore` from device entitlements, allowing headless Swift Testing suites to verify (1) `15–45` day outlier-filtered cycle interval arithmetic, (2) `NFPChartStore` provenance state transitions, (3) contiguous bleeding-block onset detection, and (4) `TreeGrowthStage` and 42-bucket age boundary transitions.\n\n---\n\n## 6. Source File Map\n\n- **Composition Root and Vector Splash View:** `fertility/fertilityApp.swift`\n- **HealthKit Authorization, Snapshot Queries, and Symptom Batch Writer:** `fertility/FertilityHealthStore.swift`\n- **Sympto-Thermal Chart Store and Provenance Merger:** `fertility/NFPChartStore.swift`\n- **Child Profile Store and 42-Stage Developmental Table:** `fertility/ChildProfilesStore.swift`\n- **SwiftUI Presentation Layer, Swift Charts Plot, and Preview Harnesses:** `fertility/ContentView.swift`\n- **Entitlements and Project Configuration:** `fertility/fertility.entitlements` · `fertility.xcodeproj/project.pbxproj` · `fertility/Fruitful.icon/icon.json`\n"
+  },
+  {
+    "identifier": "between-the-lines",
+    "category": "custom",
+    "name": "Between the Lines",
+    "symbol": "🎙️",
+    "systemType": "Audio Publication and Web Platform",
+    "operationalStatus": "IN DEVELOPMENT",
+    "description": "Web platform and audio-publication infrastructure in development for the Between the Lines literary discussion program.",
+    "primaryUrl": "https://catholicbookchat.com",
+    "organizations": [
+      {
+        "name": "B. Shinkle",
+        "accentTone": "muted"
+      }
+    ],
+    "principles": [
+      {
+        "name": "faith"
+      },
+      {
+        "name": "reason"
+      }
+    ],
+    "capabilities": [],
+    "releaseDate": "",
+    "unpublished": true,
+    "requiresRevision": true,
+    "revisionNotes": [
+      "Expand the description to specify the web architecture, RSS feed generation, audio hosting pipeline, and transcript support.",
+      "Populate Capabilities (currently empty) and record a release date prior to publication."
+    ]
+  }
+]
