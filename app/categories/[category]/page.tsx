@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BreadcrumbNavigation } from "@/app/components/BreadcrumbNavigation";
 import { CategoryHorizontalList } from "@/app/components/CategoryHorizontalList";
 import { CurriculumVitaeSection } from "@/app/components/CurriculumVitaeSection";
+import { CategorySchematicIcon } from "@/app/components/InterfaceIcons";
 import { PageLayout } from "@/app/components/PageLayout";
 import {
   customSystemRecords,
@@ -10,7 +11,11 @@ import {
   governmentRecords,
   industryRecords,
 } from "@/app/data/curriculum_vitae";
-import { projects, type ProjectCategory } from "@/app/data/project_catalog";
+import {
+  CATEGORY_SEQUENCE_CODES,
+  projects,
+  type ProjectCategory,
+} from "@/app/data/project_catalog";
 import siteConfiguration from "@/app/data/site_configuration.json";
 
 const CATEGORY_SPECIFICATIONS: Record<
@@ -65,13 +70,15 @@ export default async function CategoryPage({
   params: Promise<{ category: string }>;
 }) {
   const { category: categoryIdentifier } = await params;
-  const specification = CATEGORY_SPECIFICATIONS[categoryIdentifier as ProjectCategory];
+  const typedCategory = categoryIdentifier as ProjectCategory;
+  const specification = CATEGORY_SPECIFICATIONS[typedCategory];
 
   if (!specification) notFound();
 
   const categoryProjects = projects.filter(
-    (project) => project.category === categoryIdentifier && !project.archived,
+    (project) => project.category === typedCategory && !project.archived,
   );
+  const sequenceCode = CATEGORY_SEQUENCE_CODES[typedCategory];
 
   return (
     <PageLayout>
@@ -83,10 +90,17 @@ export default async function CategoryPage({
               { label: specification.label },
             ]}
           />
+          <div className="category-header-code">
+            <CategorySchematicIcon category={typedCategory} size="0.95rem" />
+            <span>
+              CAT. {sequenceCode} {"//"} {String(categoryProjects.length).padStart(2, "0")}{" "}
+              ACTIVE RECORDS
+            </span>
+          </div>
           <h1 id="category-heading">{specification.label}</h1>
           <p>
             {specification.description}
-            {categoryIdentifier === "custom" && (
+            {typedCategory === "custom" && (
               <>
                 {" "}
                 Inquiries regarding custom software development are received at{" "}
@@ -104,28 +118,28 @@ export default async function CategoryPage({
 
         <CategoryHorizontalList projects={categoryProjects} />
 
-        {categoryIdentifier === "custom" && (
+        {typedCategory === "custom" && (
           <CurriculumVitaeSection
             identifier="chronology"
             title="Chronology"
             records={customSystemRecords}
           />
         )}
-        {categoryIdentifier === "government" && (
+        {typedCategory === "government" && (
           <CurriculumVitaeSection
             identifier="public-service"
             title="Public Service"
             records={governmentRecords}
           />
         )}
-        {categoryIdentifier === "industry" && (
+        {typedCategory === "industry" && (
           <CurriculumVitaeSection
             identifier="industrial-employment"
             title="Industrial Employment"
             records={industryRecords}
           />
         )}
-        {categoryIdentifier === "research" && (
+        {typedCategory === "research" && (
           <CurriculumVitaeSection
             identifier="academic-degrees"
             title="Academic Degrees"

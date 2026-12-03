@@ -9,8 +9,11 @@ import {
   MagnifyingGlassIcon,
 } from "@/app/components/InterfaceIcons";
 import {
+  formatOperationalStatus,
   formatPrincipleTitle,
   getAllPrincipleSummaries,
+  getOperationalStatusTone,
+  getProjectCatalogCode,
   projects,
   type Project,
 } from "@/app/data/project_catalog";
@@ -353,6 +356,7 @@ export function ProjectSearchDialog() {
           <div className="search-dialog-results">
             {!trimmedQuery && principleSummaries.length > 0 && (
               <div className="search-dialog-principles">
+                <p>Filter by Principle</p>
                 <div
                   className="search-dialog-principles-track"
                   role="region"
@@ -383,58 +387,69 @@ export function ProjectSearchDialog() {
                   : "search-dialog-reference-links"
               }
             >
-              <p>{trimmedQuery ? "Matching Projects" : "Selected Projects"}</p>
+              <p>
+                {trimmedQuery
+                  ? `Matching Specifications (${matchingProjects.length})`
+                  : "Reference Specifications"}
+              </p>
               {!trimmedQuery ? (
-                <>
+                <div className="search-dialog-reference-grid">
                   {referenceProjects.map((project) => (
                     <Link
                       key={project.identifier}
                       href={`/projects/${project.identifier}`}
                       onClick={closeSearchDialog}
                     >
-                      <ArrowRightIcon size="0.9rem" className="inline-icon" />
+                      <span className="site-navigation-project-code">
+                        {getProjectCatalogCode(project)}
+                      </span>
                       <span>{project.name}</span>
+                      <ArrowRightIcon size="0.85rem" className="inline-icon" />
                     </Link>
                   ))}
-                </>
+                </div>
               ) : matchingProjects.length > 0 ? (
                 <ul
                   id="project-search-listbox"
                   role="listbox"
                   aria-label="Matching projects"
                 >
-                  {matchingProjects.map((project, resultIndex) => (
-                    <li
-                      key={project.identifier}
-                      id={`project-search-option-${project.identifier}`}
-                      ref={(listItemElement) => {
-                        resultElementReferences.current[resultIndex] = listItemElement;
-                      }}
-                      role="option"
-                      aria-selected={resultIndex === selectedResultIndex}
-                      className={`search-dialog-result-item ${resultIndex === selectedResultIndex ? "is-selected" : ""}`}
-                      onClick={() => openSelectedProject(project)}
-                      onMouseEnter={() => setSelectedResultIndex(resultIndex)}
-                    >
-                      <span className="search-dialog-result-primary">
-                        <span className="search-dialog-result-symbol" aria-hidden="true">
-                          {project.symbol ? (
-                            project.symbol
-                          ) : (
-                            <MagnifyingGlassIcon size="0.95rem" />
-                          )}
+                  {matchingProjects.map((project, resultIndex) => {
+                    const statusTone = getOperationalStatusTone(project.operationalStatus);
+                    return (
+                      <li
+                        key={project.identifier}
+                        id={`project-search-option-${project.identifier}`}
+                        ref={(listItemElement) => {
+                          resultElementReferences.current[resultIndex] = listItemElement;
+                        }}
+                        role="option"
+                        aria-selected={resultIndex === selectedResultIndex}
+                        className={`search-dialog-result-item ${resultIndex === selectedResultIndex ? "is-selected" : ""}`}
+                        onClick={() => openSelectedProject(project)}
+                        onMouseEnter={() => setSelectedResultIndex(resultIndex)}
+                      >
+                        <span className="site-navigation-project-code">
+                          {getProjectCatalogCode(project)}
                         </span>
-                        <span>{project.name}</span>
-                      </span>
-                      <span className="search-dialog-result-metadata">
-                        {project.systemType}
-                      </span>
-                    </li>
-                  ))}
+                        <span className="search-dialog-result-primary">
+                          <span>{project.name}</span>
+                        </span>
+                        <span className="search-dialog-result-metadata">
+                          <span
+                            className="status-indicator"
+                            data-status-tone={statusTone}
+                          >
+                            {formatOperationalStatus(project.operationalStatus)}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <div className="search-dialog-empty-state">
-                  No projects match the current query.
+                  Zero projects match the current query.
                 </div>
               )}
             </div>

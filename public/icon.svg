@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#111111"/>
-  <text
-    x="50%"
-    y="50%"
-    dominant-baseline="middle"
-    text-anchor="middle"
-    font-size="38"
-    font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif"
-  >
-    🪽
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="2" fill="#08090b" stroke="#2a2e38" stroke-width="2" />
+  <!-- Drafting corner registration ticks -->
+  <path d="M9 13V9H13M51 9H55V13M55 51V55H51M13 55H9V51" stroke="#66b2ff" stroke-width="1.5" stroke-linecap="square" />
+  <!-- Geometric precision wing vanes on orthographic grid -->
+  <path d="M16 45L26 20H49L44 27H30L25 39H16Z" stroke="#f0f0f4" stroke-width="2" stroke-linejoin="miter" />
+  <path d="M27.5 33H45L41 39H25" stroke="#f0f0f4" stroke-width="2" stroke-linejoin="miter" />
+  <path d="M25 39H39L35 45H16" stroke="#f0f0f4" stroke-width="2" stroke-linejoin="miter" />
+  <!-- Axis datum point -->
+  <rect x="15" y="44" width="4" height="4" fill="#66b2ff" />
 </svg>

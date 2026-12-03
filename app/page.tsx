@@ -1,15 +1,25 @@
 import Link from "next/link";
-import { ChevronRightIcon } from "@/app/components/InterfaceIcons";
+import {
+  ArrowRightIcon,
+  CategorySchematicIcon,
+  ChevronRightIcon,
+} from "@/app/components/InterfaceIcons";
 import { IntroductionSection } from "@/app/components/IntroductionSection";
 import { PageLayout } from "@/app/components/PageLayout";
 import { ProjectPrincipleList } from "@/app/components/ProjectPrincipleList";
 import { ProjectSummaryCard } from "@/app/components/ProjectSummaryCard";
 import allHeadlinePhrases from "./data/headline_phrases.json";
 import {
+  CATEGORY_SEQUENCE_CODES,
+  formatOperationalStatus,
+  getAllPrincipleSummaries,
+  getOperationalStatusTone,
+  getProjectCatalogCode,
   homepageSelectedIdentifiers,
   principleColorMap,
   projects,
   type Project,
+  type ProjectCategory,
 } from "./data/project_catalog";
 import siteConfiguration from "./data/site_configuration.json";
 import editorialThemes from "./data/themes.json";
@@ -72,36 +82,57 @@ function parseReleaseDateTimestamp(releaseDate?: string): number {
   return Date.UTC(yearNumber, monthNumber, 1);
 }
 
-function sortProjectsByReleaseDateDescending(projectList: Project[]): Project[] {
-  return [...projectList].sort(
-    (firstProject, secondProject) =>
+function sortCategoryProjectsForDirectory(projectList: Project[]): Project[] {
+  return [...projectList].sort((firstProject, secondProject) => {
+    const firstSelected = homepageSelectedIdentifiers.has(firstProject.identifier) ? 1 : 0;
+    const secondSelected = homepageSelectedIdentifiers.has(secondProject.identifier) ? 1 : 0;
+    if (firstSelected !== secondSelected) return secondSelected - firstSelected;
+    const firstHasCaseStudy = firstProject.caseStudy?.trim() ? 1 : 0;
+    const secondHasCaseStudy = secondProject.caseStudy?.trim() ? 1 : 0;
+    if (firstHasCaseStudy !== secondHasCaseStudy) {
+      return secondHasCaseStudy - firstHasCaseStudy;
+    }
+    return (
       parseReleaseDateTimestamp(secondProject.releaseDate) -
-      parseReleaseDateTimestamp(firstProject.releaseDate),
-  );
+      parseReleaseDateTimestamp(firstProject.releaseDate)
+    );
+  });
 }
 
 const activeProjects = projects.filter((project) => !project.archived);
-const featuredProjects = activeProjects
+const explicitlyFeaturedProjects = activeProjects
   .filter((project) => project.featured)
   .sort(
     (firstProject, secondProject) =>
       (firstProject.featuredSequence ?? 0) - (secondProject.featuredSequence ?? 0),
   );
-const selectedHomepageProjects = activeProjects.filter((project) =>
-  homepageSelectedIdentifiers.has(project.identifier),
+const caseStudyProjects = activeProjects.filter((project) =>
+  Boolean(project.caseStudy?.trim()),
 );
-const customProjects = selectedHomepageProjects.filter(
-  (project) => project.category === "custom",
-);
-const governmentProjects = sortProjectsByReleaseDateDescending(
-  selectedHomepageProjects.filter((project) => project.category === "government"),
-);
-const industryProjects = sortProjectsByReleaseDateDescending(
-  selectedHomepageProjects.filter((project) => project.category === "industry"),
-);
-const researchProjects = sortProjectsByReleaseDateDescending(
-  selectedHomepageProjects.filter((project) => project.category === "research"),
-);
+const dossierProjects =
+  explicitlyFeaturedProjects.length > 0 ? explicitlyFeaturedProjects : caseStudyProjects;
+const dossierSectionHeading =
+  explicitlyFeaturedProjects.length > 0 ? "Featured Specifications" : "Technical Case Studies";
+
+const CATEGORY_DIRECTORY_SECTIONS: Array<{
+  category: ProjectCategory;
+  title: string;
+  maximumRows: number;
+}> = [
+  { category: "custom", title: "Custom", maximumRows: 6 },
+  { category: "government", title: "Government", maximumRows: 6 },
+  { category: "industry", title: "Industry", maximumRows: 6 },
+  { category: "research", title: "Research", maximumRows: 6 },
+];
+
+const catalogTelemetry = {
+  totalActiveProjects: activeProjects.length,
+  operationalProjectCount: activeProjects.filter(
+    (project) => project.operationalStatus === "OPERATIONAL",
+  ).length,
+  caseStudyCount: caseStudyProjects.length,
+  principleCount: getAllPrincipleSummaries().length,
+};
 
 function computeCardHoverStyle(project: Project): React.CSSProperties {
   const primaryPrinciple = project.principles?.[0];
@@ -110,9 +141,13 @@ function computeCardHoverStyle(project: Project): React.CSSProperties {
     : {};
 }
 
-function renderProjectSummaryCard(project: Project) {
+function renderSpecificationSheet(project: Project) {
   const accentTone = project.organizations?.[0]?.accentTone ?? "muted";
   const isFeatured = Boolean(project.featured);
+  const hasCaseStudy = Boolean(project.caseStudy?.trim());
+  const catalogCode = getProjectCatalogCode(project);
+  const statusTone = getOperationalStatusTone(project.operationalStatus);
+
   return (
     <ProjectSummaryCard
       key={project.identifier}
@@ -123,31 +158,94 @@ function renderProjectSummaryCard(project: Project) {
       style={computeCardHoverStyle(project)}
     >
       <div className="project-card-header">
-        <span>{formatUppercasePreservingTrademarks(project.systemType)}</span>
+        <span className="project-card-header-start">
+          <span className="catalog-serial-code">{catalogCode}</span>
+          <span>{formatUppercasePreservingTrademarks(project.systemType)}</span>
+        </span>
         <span className="project-card-header-end">
           {isFeatured && <span className="featured-indicator">Featured</span>}
-          {project.symbol && (
-            <span className="project-card-symbol" aria-hidden="true">
-              {project.symbol}
-            </span>
-          )}
+          {hasCaseStudy && <span className="case-study-indicator">Case Study</span>}
+          <span className="status-indicator" data-status-tone={statusTone}>
+            {formatOperationalStatus(project.operationalStatus)}
+          </span>
         </span>
       </div>
+
       <h3>{project.name}</h3>
       <p>{project.summary || project.description}</p>
-      {isFeatured && project.demonstratedCapability && (
+
+      {project.demonstratedCapability && (
         <p className="demonstrated-capability">
           <strong>Demonstrated capability:</strong> {project.demonstratedCapability}
         </p>
       )}
-      <ProjectPrincipleList
-        principles={project.principles ?? []}
-        className="project-card-principles"
-        ariaLabel={`${project.name} principles`}
-      />
-      <span className="project-card-action" aria-hidden="true">
-        View project
-      </span>
+
+      <div className="project-card-footer">
+        <ProjectPrincipleList
+          principles={project.principles ?? []}
+          className="project-card-principles"
+          ariaLabel={`${project.name} principles`}
+        />
+        <span className="project-card-action" aria-hidden="true">
+          <span>Open specification</span>
+          <ArrowRightIcon size="0.95em" />
+        </span>
+      </div>
+    </ProjectSummaryCard>
+  );
+}
+
+function renderDirectoryRow(project: Project) {
+  const accentTone = project.organizations?.[0]?.accentTone ?? "muted";
+  const catalogCode = getProjectCatalogCode(project);
+  const statusTone = getOperationalStatusTone(project.operationalStatus);
+  const hasCaseStudy = Boolean(project.caseStudy?.trim());
+
+  return (
+    <ProjectSummaryCard
+      key={project.identifier}
+      project={project}
+      className="catalog-directory-row"
+      data-tone={accentTone}
+      data-project={project.identifier}
+      style={computeCardHoverStyle(project)}
+    >
+      <span className="catalog-directory-code">{catalogCode}</span>
+
+      <div className="catalog-directory-primary">
+        <div className="catalog-directory-title-line">
+          <span className="catalog-directory-title">{project.name}</span>
+          {hasCaseStudy && <span className="case-study-indicator">Case Study</span>}
+        </div>
+        <p className="catalog-directory-summary">
+          {project.summary || project.description}
+        </p>
+      </div>
+
+      <div className="catalog-directory-classification">
+        <span>{formatUppercasePreservingTrademarks(project.systemType)}</span>
+        {project.releaseDate?.trim() && (
+          <span className="catalog-directory-date">
+            {formatUppercasePreservingTrademarks(project.releaseDate.trim())}
+          </span>
+        )}
+      </div>
+
+      <div className="catalog-directory-principles">
+        <ProjectPrincipleList
+          principles={(project.principles ?? []).slice(0, 2)}
+          ariaLabel={`${project.name} principles`}
+        />
+      </div>
+
+      <div className="catalog-directory-status">
+        <span className="status-indicator" data-status-tone={statusTone}>
+          {formatOperationalStatus(project.operationalStatus)}
+        </span>
+        <span className="catalog-directory-arrow" aria-hidden="true">
+          <ArrowRightIcon size="0.9rem" />
+        </span>
+      </div>
     </ProjectSummaryCard>
   );
 }
@@ -159,106 +257,104 @@ export default function IndexPage() {
         phrases={activeHeadlinePhrases}
         principleColorMap={principleColorMap}
         contactEmailAddress={siteConfiguration.contactEmailAddress}
+        editorialThemeName={activeEditorialTheme?.name ?? "Standard"}
+        telemetry={catalogTelemetry}
       />
 
-      {featuredProjects.length > 0 && (
+      {dossierProjects.length > 0 && (
         <section
           className="catalog-section homepage-section"
-          id="featured"
-          aria-labelledby="featured-heading"
+          id="specifications"
+          aria-labelledby="specifications-heading"
         >
-          <div className="section-heading">
-            <h2 id="featured-heading">Featured Projects</h2>
+          <div className="section-heading-bar">
+            <div className="section-heading-title-group">
+              <span className="section-code-prefix">
+                SEC. 00 // PRIMARY ENGINEERING DOSSIERS
+              </span>
+              <h2 id="specifications-heading">{dossierSectionHeading}</h2>
+            </div>
+            <div className="section-heading-meta">
+              <span>{String(dossierProjects.length).padStart(2, "0")} SPECIFICATIONS</span>
+            </div>
           </div>
           <div className="project-grid">
-            {featuredProjects.map(renderProjectSummaryCard)}
+            {dossierProjects.map(renderSpecificationSheet)}
           </div>
         </section>
       )}
 
-      <section
-        className="catalog-section homepage-section"
-        id="custom"
-        aria-labelledby="custom-heading"
-      >
-        <div className="section-heading">
-          <h2 id="custom-heading">
-            <Link href="/categories/custom" className="section-heading-link">
-              <span>🧵 Custom</span>
-              <span className="section-heading-chevron" aria-hidden="true">
-                <ChevronRightIcon size="1em" />
-              </span>
-            </Link>
-          </h2>
-        </div>
+      {CATEGORY_DIRECTORY_SECTIONS.map(({ category, title, maximumRows }) => {
+        const allCategoryProjects = sortCategoryProjectsForDirectory(
+          activeProjects.filter((project) => project.category === category),
+        );
+        const visibleCategoryProjects = allCategoryProjects.slice(0, maximumRows);
+        const sequenceCode = CATEGORY_SEQUENCE_CODES[category];
 
-        <div className="project-grid">
-          {customProjects.map(renderProjectSummaryCard)}
-        </div>
-      </section>
+        return (
+          <section
+            key={category}
+            className="catalog-section homepage-section"
+            id={category}
+            aria-labelledby={`${category}-heading`}
+          >
+            <div className="section-heading-bar">
+              <div className="section-heading-title-group">
+                <span className="section-code-prefix">
+                  <CategorySchematicIcon category={category} size="0.95rem" />
+                  <span>
+                    SEC. {sequenceCode} {"//"} CATEGORY DIRECTORY
+                  </span>
+                </span>
+                <h2 id={`${category}-heading`}>
+                  <Link href={`/categories/${category}`} className="section-heading-link">
+                    <span>{title}</span>
+                    <span className="section-heading-chevron" aria-hidden="true">
+                      <ChevronRightIcon size="1em" />
+                    </span>
+                  </Link>
+                </h2>
+              </div>
 
-      <section
-        className="catalog-section homepage-section"
-        id="government"
-        aria-labelledby="government-heading"
-      >
-        <div className="section-heading">
-          <h2 id="government-heading">
-            <Link href="/categories/government" className="section-heading-link">
-              <span>🏛️ Government</span>
-              <span className="section-heading-chevron" aria-hidden="true">
-                <ChevronRightIcon size="1em" />
-              </span>
-            </Link>
-          </h2>
-        </div>
+              <div className="section-heading-meta">
+                <span>
+                  SHOWING {String(visibleCategoryProjects.length).padStart(2, "0")} OF{" "}
+                  {String(allCategoryProjects.length).padStart(2, "0")}
+                </span>
+                <Link href={`/categories/${category}`} className="section-directory-link">
+                  <span>Open category</span>
+                  <ArrowRightIcon size="0.9em" />
+                </Link>
+              </div>
+            </div>
 
-        <div className="project-grid">
-          {governmentProjects.map(renderProjectSummaryCard)}
-        </div>
-      </section>
-
-      <section
-        className="catalog-section homepage-section"
-        id="industry"
-        aria-labelledby="industry-heading"
-      >
-        <div className="section-heading">
-          <h2 id="industry-heading">
-            <Link href="/categories/industry" className="section-heading-link">
-              <span>🏭 Industry</span>
-              <span className="section-heading-chevron" aria-hidden="true">
-                <ChevronRightIcon size="1em" />
-              </span>
-            </Link>
-          </h2>
-        </div>
-
-        <div className="project-grid">
-          {industryProjects.map(renderProjectSummaryCard)}
-        </div>
-      </section>
-
-      <section
-        className="catalog-section homepage-section"
-        id="research"
-        aria-labelledby="research-heading"
-      >
-        <div className="section-heading">
-          <h2 id="research-heading">
-            <Link href="/categories/research" className="section-heading-link">
-              <span>📚 Research</span>
-              <span className="section-heading-chevron" aria-hidden="true">
-                <ChevronRightIcon size="1em" />
-              </span>
-            </Link>
-          </h2>
-        </div>
-
-        <div className="project-grid">
-          {researchProjects.map(renderProjectSummaryCard)}
-        </div>
-      </section>
+            <div className="catalog-directory">
+              <div className="catalog-directory-header" aria-hidden="true">
+                <span>ID</span>
+                <span>System Specification</span>
+                <span>Classification / Release</span>
+                <span>Principles</span>
+                <span>Status</span>
+              </div>
+              {visibleCategoryProjects.map(renderDirectoryRow)}
+              {allCategoryProjects.length > visibleCategoryProjects.length && (
+                <div className="catalog-directory-footer">
+                  <span>
+                    {allCategoryProjects.length - visibleCategoryProjects.length} additional{" "}
+                    {title.toLowerCase()} records cataloged
+                  </span>
+                  <Link href={`/categories/${category}`}>
+                    <span>
+                      View all {allCategoryProjects.length} {title.toLowerCase()} records
+                    </span>
+                    <ArrowRightIcon size="0.9em" />
+                  </Link>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </PageLayout>
   );
 }

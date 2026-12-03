@@ -14,21 +14,21 @@ type HslColor = { hue: number; saturation: number; lightness: number };
 
 /*
  * Reference surfaces against which foreground contrast ratios are verified:
- * Light color scheme: --paper (#f7f4ec), --white (#ffffff), --paper-warm (#d9cfae).
- * Dark color scheme: --paper (#171817), --paper-warm (#2b2a25), card hover (#2f302f).
+ * Light color scheme: --paper (#f6f6f2), --white (#ffffff), --paper-warm (#ebeae3).
+ * Dark color scheme: --paper (#08090b), --paper-warm (#111318), card hover (#12151c).
  */
-const LIGHT_PAPER_SURFACE: RgbColor = { red: 247, green: 244, blue: 236 };
+const LIGHT_PAPER_SURFACE: RgbColor = { red: 246, green: 246, blue: 242 };
 const LIGHT_WHITE_SURFACE: RgbColor = { red: 255, green: 255, blue: 255 };
-const LIGHT_WARM_SURFACE: RgbColor = { red: 217, green: 207, blue: 174 };
+const LIGHT_WARM_SURFACE: RgbColor = { red: 235, green: 234, blue: 227 };
 const LIGHT_REFERENCE_SURFACES: RgbColor[] = [
   LIGHT_PAPER_SURFACE,
   LIGHT_WHITE_SURFACE,
   LIGHT_WARM_SURFACE,
 ];
 
-const DARK_PAPER_SURFACE: RgbColor = { red: 23, green: 24, blue: 23 };
-const DARK_WARM_SURFACE: RgbColor = { red: 43, green: 42, blue: 37 };
-const DARK_HOVER_SURFACE: RgbColor = { red: 47, green: 48, blue: 47 };
+const DARK_PAPER_SURFACE: RgbColor = { red: 8, green: 9, blue: 11 };
+const DARK_WARM_SURFACE: RgbColor = { red: 17, green: 19, blue: 24 };
+const DARK_HOVER_SURFACE: RgbColor = { red: 18, green: 21, blue: 28 };
 const DARK_REFERENCE_SURFACES: RgbColor[] = [
   DARK_PAPER_SURFACE,
   DARK_WARM_SURFACE,

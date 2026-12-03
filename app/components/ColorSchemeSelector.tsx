@@ -52,6 +52,12 @@ const COLOR_SCHEME_LABELS: Record<ColorSchemePreference, string> = {
   dark: "Dark",
 };
 
+const COLOR_SCHEME_SHORT_LABELS: Record<ColorSchemePreference, string> = {
+  system: "SYS",
+  light: "LGT",
+  dark: "DRK",
+};
+
 export function ColorSchemeSelector() {
   const preference = useSyncExternalStore(
     subscribeColorScheme,
@@ -106,6 +112,7 @@ export function ColorSchemeSelector() {
       ) : (
         <CrescentMoonIcon className="color-scheme-selector-icon" />
       )}
+      <span aria-hidden="true">{COLOR_SCHEME_SHORT_LABELS[preference]}</span>
     </button>
   );
 }

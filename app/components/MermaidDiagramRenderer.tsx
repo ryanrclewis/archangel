@@ -90,31 +90,31 @@ export function MermaidDiagramRenderer({
 
         const paperColor = readCustomProperty(
           "--paper",
-          isDarkColorScheme ? "#171817" : "#f7f4ec",
+          isDarkColorScheme ? "#08090b" : "#f6f6f2",
         );
         const warmPaperColor = readCustomProperty(
           "--paper-warm",
-          isDarkColorScheme ? "#2b2a25" : "#d9cfae",
+          isDarkColorScheme ? "#111318" : "#ebeae3",
         );
         const inkColor = readCustomProperty(
           "--ink",
-          isDarkColorScheme ? "#f4f0e6" : "#101010",
+          isDarkColorScheme ? "#f0f0f4" : "#0d0f12",
         );
         const mutedColor = readCustomProperty(
           "--muted",
-          isDarkColorScheme ? "#b8b0a2" : "#4a3a2c",
+          isDarkColorScheme ? "#949ba8" : "#4a5058",
         );
         const hairlineColor = readCustomProperty(
           "--hairline",
-          isDarkColorScheme ? "#5d594f" : "#c2b49a",
+          isDarkColorScheme ? "#222630" : "#cfd3d9",
         );
         const blueColor = readCustomProperty(
           "--blue",
-          isDarkColorScheme ? "#78b4e5" : "#005ea8",
+          isDarkColorScheme ? "#66b2ff" : "#004fb8",
         );
-        const sansFontFamily = readCustomProperty(
-          "--font-sans",
-          '"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif',
+        const monoFontFamily = readCustomProperty(
+          "--font-mono",
+          'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace',
         );
 
         mermaidLibrary.initialize({
@@ -124,10 +124,10 @@ export function MermaidDiagramRenderer({
           themeVariables: {
             darkMode: isDarkColorScheme,
             background: paperColor,
-            fontFamily: sansFontFamily,
+            fontFamily: monoFontFamily,
             primaryColor: warmPaperColor,
             primaryTextColor: inkColor,
-            primaryBorderColor: hairlineColor,
+            primaryBorderColor: inkColor,
             secondaryColor: paperColor,
             secondaryTextColor: inkColor,
             secondaryBorderColor: blueColor,
@@ -137,7 +137,7 @@ export function MermaidDiagramRenderer({
             lineColor: mutedColor,
             textColor: inkColor,
             mainBkg: warmPaperColor,
-            nodeBorder: hairlineColor,
+            nodeBorder: inkColor,
             clusterBkg: paperColor,
             clusterBorder: hairlineColor,
             edgeLabelBackground: paperColor,
@@ -145,7 +145,7 @@ export function MermaidDiagramRenderer({
           flowchart: {
             useMaxWidth: true,
             htmlLabels: true,
-            curve: "basis",
+            curve: "linear",
           },
         });
 

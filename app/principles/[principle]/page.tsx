@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BreadcrumbNavigation } from "@/app/components/BreadcrumbNavigation";
-import { ArrowUpRightIcon } from "@/app/components/InterfaceIcons";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/app/components/InterfaceIcons";
 import { PageLayout } from "@/app/components/PageLayout";
 import { ProjectPrincipleList } from "@/app/components/ProjectPrincipleList";
 import { ProjectSummaryCard } from "@/app/components/ProjectSummaryCard";
 import { getPrincipleCitation } from "@/app/data/principle_citations";
 import {
+  formatOperationalStatus,
   formatPrincipleTitle,
   getAllPrincipleSummaries,
+  getOperationalStatusTone,
   getPrincipleSummaryByIdentifier,
+  getProjectCatalogCode,
   getProjectsByPrincipleIdentifier,
   type Project,
 } from "@/app/data/project_catalog";
@@ -90,8 +93,8 @@ export default async function PrinciplePage({ params }: PrincipleRouteProperties
               {formattedTitle}
             </span>
             <span className="principle-project-count">
-              {matchingProjects.length}{" "}
-              {matchingProjects.length === 1 ? "project" : "projects"}
+              {String(matchingProjects.length).padStart(2, "0")}{" "}
+              {matchingProjects.length === 1 ? "RECORD" : "RECORDS"}
             </span>
           </div>
 
@@ -162,6 +165,10 @@ export default async function PrinciplePage({ params }: PrincipleRouteProperties
               {matchingProjects.map((project) => {
                 const accentTone = project.organizations?.[0]?.accentTone ?? "muted";
                 const isFeatured = Boolean(project.featured);
+                const hasCaseStudy = Boolean(project.caseStudy?.trim());
+                const catalogCode = getProjectCatalogCode(project);
+                const statusTone = getOperationalStatusTone(project.operationalStatus);
+
                 return (
                   <ProjectSummaryCard
                     key={project.identifier}
@@ -172,39 +179,46 @@ export default async function PrinciplePage({ params }: PrincipleRouteProperties
                     style={computeCardHoverStyle(project)}
                   >
                     <div className="project-card-header">
-                      <span>
-                        {project.category
-                          ? `${formatUppercasePreservingTrademarks(project.category)} · `
-                          : ""}
-                        {formatUppercasePreservingTrademarks(project.systemType)}
+                      <span className="project-card-header-start">
+                        <span className="catalog-serial-code">{catalogCode}</span>
+                        <span>
+                          {project.category
+                            ? `${formatUppercasePreservingTrademarks(project.category)} · `
+                            : ""}
+                          {formatUppercasePreservingTrademarks(project.systemType)}
+                        </span>
                       </span>
                       <span className="project-card-header-end">
                         {isFeatured && (
                           <span className="featured-indicator">Featured</span>
                         )}
-                        {project.symbol && (
-                          <span className="project-card-symbol" aria-hidden="true">
-                            {project.symbol}
-                          </span>
+                        {hasCaseStudy && (
+                          <span className="case-study-indicator">Case Study</span>
                         )}
+                        <span className="status-indicator" data-status-tone={statusTone}>
+                          {formatOperationalStatus(project.operationalStatus)}
+                        </span>
                       </span>
                     </div>
                     <h3>{project.name}</h3>
                     <p>{project.summary || project.description}</p>
-                    {isFeatured && project.demonstratedCapability && (
+                    {project.demonstratedCapability && (
                       <p className="demonstrated-capability">
                         <strong>Demonstrated capability:</strong>{" "}
                         {project.demonstratedCapability}
                       </p>
                     )}
-                    <ProjectPrincipleList
-                      principles={project.principles ?? []}
-                      className="project-card-principles"
-                      ariaLabel={`${project.name} principles`}
-                    />
-                    <span className="project-card-action" aria-hidden="true">
-                      View project
-                    </span>
+                    <div className="project-card-footer">
+                      <ProjectPrincipleList
+                        principles={project.principles ?? []}
+                        className="project-card-principles"
+                        ariaLabel={`${project.name} principles`}
+                      />
+                      <span className="project-card-action" aria-hidden="true">
+                        <span>Open specification</span>
+                        <ArrowRightIcon size="0.95em" />
+                      </span>
+                    </div>
                   </ProjectSummaryCard>
                 );
               })}

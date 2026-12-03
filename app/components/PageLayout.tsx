@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUpRightIcon } from "@/app/components/InterfaceIcons";
 import { SiteHeader } from "@/app/components/SiteHeader";
 import siteConfiguration from "@/app/data/site_configuration.json";
@@ -21,19 +22,22 @@ export function PageLayout({ children, excludeFooter = false }: PageLayoutProper
       </main>
       {!excludeFooter && (
         <footer className="site-footer">
-          <p>Archangel Laboratories</p>
-          <a href={`mailto:${siteConfiguration.contactEmailAddress}`}>
-            {siteConfiguration.contactEmailAddress}
-          </a>
-          <a
-            href="https://x.com/ArchangelLabs"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>{siteConfiguration.socialAccountHandle ?? "@ArchangelLabs"}</span>
-            <ArrowUpRightIcon size="0.9em" className="inline-icon" />
-            <span className="visually-hidden"> (opens in a new browser tab)</span>
-          </a>
+          <p>Archangel Laboratories // Systems Catalog</p>
+          <div className="site-footer-links">
+            <Link href="/archive">Archive</Link>
+            <a href={`mailto:${siteConfiguration.contactEmailAddress}`}>
+              {siteConfiguration.contactEmailAddress}
+            </a>
+            <a
+              href="https://x.com/ArchangelLabs"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{siteConfiguration.socialAccountHandle ?? "@ArchangelLabs"}</span>
+              <ArrowUpRightIcon size="0.9em" className="inline-icon" />
+              <span className="visually-hidden"> (opens in a new browser tab)</span>
+            </a>
+          </div>
         </footer>
       )}
     </div>

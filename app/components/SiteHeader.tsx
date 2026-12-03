@@ -1,26 +1,47 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  ArchangelMarkIcon,
+  ArchiveCategoryIcon,
+  ArrowRightIcon,
+  CategorySchematicIcon,
   ChevronRightIcon,
   CrossMarkIcon,
   MagnifyingGlassIcon,
   ThreeHorizontalLinesIcon,
 } from "@/app/components/InterfaceIcons";
-import { projects, type ProjectCategory } from "@/app/data/project_catalog";
+import {
+  CATEGORY_SEQUENCE_CODES,
+  getProjectCatalogCode,
+  projects,
+  type ProjectCategory,
+} from "@/app/data/project_catalog";
+import { formatUppercasePreservingTrademarks } from "@/app/utilities/trademark_casing";
 
 const NAVIGATION_CATEGORIES: Array<{
   category: ProjectCategory;
   label: string;
-  symbol: string;
+  sequenceCode: string;
 }> = [
-  { category: "custom", label: "Custom", symbol: "🧵" },
-  { category: "government", label: "Government", symbol: "🏛️" },
-  { category: "industry", label: "Industry", symbol: "🏭" },
-  { category: "research", label: "Research", symbol: "📚" },
+  { category: "custom", label: "Custom", sequenceCode: CATEGORY_SEQUENCE_CODES.custom },
+  {
+    category: "government",
+    label: "Government",
+    sequenceCode: CATEGORY_SEQUENCE_CODES.government,
+  },
+  {
+    category: "industry",
+    label: "Industry",
+    sequenceCode: CATEGORY_SEQUENCE_CODES.industry,
+  },
+  {
+    category: "research",
+    label: "Research",
+    sequenceCode: CATEGORY_SEQUENCE_CODES.research,
+  },
 ];
 
 const PANEL_DISMISS_DELAY_MS = 180;
@@ -208,6 +229,9 @@ export function SiteHeader() {
   }, [isMobileDrawerOpen]);
 
   const isHeaderOverlayOpen = Boolean(openCategory || isSearchDialogOpen);
+  const displayedCategoryMeta = NAVIGATION_CATEGORIES.find(
+    (entry) => entry.category === displayedCategory,
+  );
   const displayedCategoryProjects = displayedCategory
     ? projects.filter(
         (project) => project.category === displayedCategory && !project.archived,
@@ -236,7 +260,9 @@ export function SiteHeader() {
         }}
       >
         <Link className="site-identity" href="/" onClick={closeCategoryPanel}>
-          <Image src="/icon.svg" alt="" width={32} height={32} priority />
+          <span className="site-identity-mark" aria-hidden="true">
+            <ArchangelMarkIcon size="1.75rem" />
+          </span>
           <span>Archangel Laboratories</span>
         </Link>
 
@@ -249,14 +275,14 @@ export function SiteHeader() {
           aria-expanded={isMobileDrawerOpen}
           onClick={() => setIsMobileDrawerOpen(true)}
         >
-          <ThreeHorizontalLinesIcon size="1.35rem" />
+          <ThreeHorizontalLinesIcon size="1.25rem" />
         </button>
 
         <nav
           className={`site-navigation ${isHeaderOverlayOpen ? "has-active-item" : ""}`}
           aria-label="Primary navigation"
         >
-          {NAVIGATION_CATEGORIES.map(({ category, label, symbol }) => {
+          {NAVIGATION_CATEGORIES.map(({ category, label, sequenceCode }) => {
             const isCurrentRoute = pathname === `/categories/${category}`;
             return (
               <div
@@ -270,14 +296,24 @@ export function SiteHeader() {
                   aria-expanded={openCategory === category}
                   onClick={closeCategoryPanel}
                 >
-                  <span className="navigation-symbol" aria-hidden="true">
-                    {symbol}
+                  <span className="navigation-code" aria-hidden="true">
+                    {sequenceCode}
                   </span>
                   <span className="navigation-label">{label}</span>
                 </Link>
               </div>
             );
           })}
+          <div className="site-navigation-item">
+            <Link
+              href="/archive"
+              aria-current={pathname === "/archive" ? "page" : undefined}
+              onClick={closeCategoryPanel}
+              onMouseEnter={closeCategoryPanel}
+            >
+              <span className="navigation-label">Archive</span>
+            </Link>
+          </div>
           <button
             type="button"
             className={`search-dialog-trigger ${isSearchDialogOpen ? "is-open" : ""}`}
@@ -288,9 +324,7 @@ export function SiteHeader() {
             aria-controls="project-search-dialog"
             title={`Search projects (${shortcutNotation})`}
           >
-            <span className="navigation-symbol" aria-hidden="true">
-              🔍
-            </span>
+            <MagnifyingGlassIcon size="0.95rem" />
             <span className="navigation-label">Search</span>
             <kbd className="keyboard-shortcut-indicator" aria-hidden="true">
               {shortcutNotation}
@@ -298,6 +332,12 @@ export function SiteHeader() {
           </button>
         </nav>
       </header>
+
+      <div
+        className={`site-navigation-backdrop ${openCategory ? "is-open" : ""}`}
+        aria-hidden="true"
+        onClick={closeCategoryPanel}
+      />
 
       <div
         className={`site-navigation-panel ${openCategory ? "is-open" : ""}`}
@@ -312,45 +352,62 @@ export function SiteHeader() {
           schedulePanelDismissal();
         }}
       >
-        {displayedCategory && (
-          <div className="site-navigation-panel-content">
-            <div
-              className={`site-navigation-project-list ${
-                displayedCategoryProjects.length > 5 ? "is-multi-column" : ""
-              }`}
-            >
-              {displayedCategoryProjects.map((project) => (
-                <Link
-                  href={`/projects/${project.identifier}`}
-                  key={project.identifier}
-                  onClick={closeCategoryPanel}
-                >
-                  {project.symbol && (
-                    <span className="site-navigation-project-symbol" aria-hidden="true">
-                      {project.symbol}
-                    </span>
-                  )}
-                  <span>{project.name}</span>
-                </Link>
-              ))}
+        <div className="site-navigation-panel-content">
+          {displayedCategoryMeta && (
+            <div className="site-navigation-panel-header">
+              <span>
+                CAT. {displayedCategoryMeta.sequenceCode} — {displayedCategoryMeta.label} (
+                {displayedCategoryProjects.length} active)
+              </span>
+              <Link
+                href={`/categories/${displayedCategoryMeta.category}`}
+                onClick={closeCategoryPanel}
+              >
+                <span>Open category catalog</span>
+                <ArrowRightIcon size="0.9em" />
+              </Link>
             </div>
+          )}
+          <div
+            className={`site-navigation-project-list ${displayedCategoryProjects.length > 5 ? "is-multi-column" : ""}`}
+          >
+            {displayedCategoryProjects.map((project) => (
+              <Link
+                key={project.identifier}
+                href={`/projects/${project.identifier}`}
+                onClick={closeCategoryPanel}
+              >
+                <span className="site-navigation-project-code">
+                  {getProjectCatalogCode(project)}
+                </span>
+                <span>{project.name}</span>
+                <span className="site-navigation-project-type">
+                  {formatUppercasePreservingTrademarks(project.systemType)}
+                </span>
+              </Link>
+            ))}
           </div>
-        )}
+        </div>
       </div>
 
       <div
+        className={`drawer-backdrop ${isMobileDrawerOpen ? "is-open" : ""}`}
+        onClick={() => setIsMobileDrawerOpen(false)}
+        aria-hidden="true"
+      />
+      <div
         id="mobile-navigation-drawer"
         ref={mobileDrawerReference}
+        className={`mobile-navigation-drawer ${isMobileDrawerOpen ? "is-open" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation menu"
+        aria-label="Mobile navigation menu"
         aria-hidden={!isMobileDrawerOpen}
         inert={!isMobileDrawerOpen}
-        className={`mobile-navigation-drawer ${isMobileDrawerOpen ? "is-open" : ""}`}
       >
         <div className="drawer-content">
           <div className="drawer-header">
-            <span className="drawer-title">Navigation</span>
+            <span className="drawer-title">Index Navigation</span>
             <button
               ref={drawerCloseButtonReference}
               type="button"
@@ -358,16 +415,17 @@ export function SiteHeader() {
               aria-label="Close navigation menu"
               onClick={() => setIsMobileDrawerOpen(false)}
             >
-              <CrossMarkIcon size="1.25rem" />
+              <CrossMarkIcon size="1.05rem" />
             </button>
           </div>
+
           <nav className="drawer-navigation" aria-label="Mobile navigation">
-            {NAVIGATION_CATEGORIES.map(({ category, label, symbol }) => {
-              const isCurrentRoute = pathname === `/categories/${category}`;
-              const isSublistExpanded = expandedDrawerCategory === category;
+            {NAVIGATION_CATEGORIES.map(({ category, label, sequenceCode }) => {
               const categoryProjects = projects.filter(
                 (project) => project.category === category && !project.archived,
               );
+              const isExpanded = expandedDrawerCategory === category;
+              const isCurrentRoute = pathname === `/categories/${category}`;
               return (
                 <div className="drawer-navigation-group" key={category}>
                   <div className="drawer-navigation-row">
@@ -376,26 +434,27 @@ export function SiteHeader() {
                       aria-current={isCurrentRoute ? "page" : undefined}
                       onClick={() => setIsMobileDrawerOpen(false)}
                     >
-                      <span aria-hidden="true">{symbol}</span>
+                      <CategorySchematicIcon category={category} size="1rem" />
+                      <span className="navigation-code" aria-hidden="true">
+                        {sequenceCode}
+                      </span>
                       <span>{label}</span>
                     </Link>
                     {categoryProjects.length > 0 && (
                       <button
                         type="button"
                         className="drawer-expand-button"
-                        aria-expanded={isSublistExpanded}
-                        aria-label={`${isSublistExpanded ? "Collapse" : "Expand"} ${label} projects`}
+                        aria-expanded={isExpanded}
+                        aria-label={`${isExpanded ? "Collapse" : "Expand"} ${label} projects`}
                         onClick={() =>
-                          setExpandedDrawerCategory((previousCategory) =>
-                            previousCategory === category ? null : category,
-                          )
+                          setExpandedDrawerCategory(isExpanded ? null : category)
                         }
                       >
-                        <ChevronRightIcon size="1.05rem" />
+                        <ChevronRightIcon size="1rem" />
                       </button>
                     )}
                   </div>
-                  {isSublistExpanded && categoryProjects.length > 0 && (
+                  {isExpanded && categoryProjects.length > 0 && (
                     <div className="drawer-sublist">
                       {categoryProjects.map((project) => (
                         <Link
@@ -403,7 +462,9 @@ export function SiteHeader() {
                           href={`/projects/${project.identifier}`}
                           onClick={() => setIsMobileDrawerOpen(false)}
                         >
-                          {project.symbol && <span aria-hidden="true">{project.symbol}</span>}
+                          <span className="navigation-code">
+                            {getProjectCatalogCode(project)}
+                          </span>
                           <span>{project.name}</span>
                         </Link>
                       ))}
@@ -412,32 +473,38 @@ export function SiteHeader() {
                 </div>
               );
             })}
+
+            <div className="drawer-navigation-group">
+              <div className="drawer-navigation-row">
+                <Link
+                  href="/archive"
+                  aria-current={pathname === "/archive" ? "page" : undefined}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                >
+                  <ArchiveCategoryIcon size="1rem" />
+                  <span>Archive</span>
+                </Link>
+              </div>
+            </div>
+
             <button
               type="button"
               className="drawer-action-button"
               onClick={() => {
                 setIsMobileDrawerOpen(false);
-                openSearchDialogFromClick();
+                window.dispatchEvent(
+                  new CustomEvent("project-search-dialog-open", {
+                    detail: { trigger: "click" },
+                  }),
+                );
               }}
             >
-              <MagnifyingGlassIcon size="1.05rem" className="inline-icon" />
-              <span>Search projects</span>
+              <MagnifyingGlassIcon size="1rem" />
+              <span>Search Catalog</span>
             </button>
           </nav>
         </div>
       </div>
-
-      <div
-        className={`drawer-backdrop ${isMobileDrawerOpen ? "is-open" : ""}`}
-        aria-hidden="true"
-        onClick={() => setIsMobileDrawerOpen(false)}
-      />
-
-      <div
-        className={`site-navigation-backdrop ${openCategory ? "is-open" : ""}`}
-        aria-hidden="true"
-        onClick={closeCategoryPanel}
-      />
     </>
   );
 }

@@ -272,3 +272,56 @@ export function getProjectsByPrincipleIdentifier(identifierOrName: string): Proj
     ),
   );
 }
+
+export const CATEGORY_SEQUENCE_CODES: Record<ProjectCategory, string> = {
+  custom: "01",
+  government: "02",
+  industry: "03",
+  research: "04",
+};
+
+const CATEGORY_CATALOG_PREFIXES: Record<ProjectCategory, string> = {
+  custom: "CUS",
+  government: "GOV",
+  industry: "IND",
+  research: "RES",
+};
+
+const projectCatalogCodeMap: Map<string, string> = (() => {
+  const codeMap = new Map<string, string>();
+  const prefixCounters: Record<string, number> = {};
+  for (const project of projects) {
+    const prefix = project.archived
+      ? "ARC"
+      : project.category
+        ? CATEGORY_CATALOG_PREFIXES[project.category]
+        : "SYS";
+    const nextSequence = (prefixCounters[prefix] ?? 0) + 1;
+    prefixCounters[prefix] = nextSequence;
+    codeMap.set(project.identifier, `${prefix}-${String(nextSequence).padStart(2, "0")}`);
+  }
+  return codeMap;
+})();
+
+export function getProjectCatalogCode(project: Project): string {
+  return projectCatalogCodeMap.get(project.identifier) ?? "SYS-00";
+}
+
+export type OperationalStatusTone = "operational" | "development" | "completed" | "inactive";
+
+export function getOperationalStatusTone(
+  status: ProjectOperationalStatus,
+): OperationalStatusTone {
+  switch (status) {
+    case "OPERATIONAL":
+      return "operational";
+    case "IN DEVELOPMENT":
+    case "PRELIMINARY":
+      return "development";
+    case "COMPLETED":
+      return "completed";
+    case "UNSUPPORTED":
+    case "DEPRECATED":
+      return "inactive";
+  }
+}

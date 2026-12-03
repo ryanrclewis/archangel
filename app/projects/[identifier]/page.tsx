@@ -9,7 +9,10 @@ import { ArrowUpRightIcon } from "@/app/components/InterfaceIcons";
 import { PageLayout } from "@/app/components/PageLayout";
 import { ProjectPrincipleList } from "@/app/components/ProjectPrincipleList";
 import {
+  formatOperationalStatus,
+  getOperationalStatusTone,
   getProjectByIdentifier,
+  getProjectCatalogCode,
   getProjectIdentifiers,
   type ProjectCategory,
 } from "@/app/data/project_catalog";
@@ -76,6 +79,9 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
+  const catalogCode = getProjectCatalogCode(project);
+  const statusTone = getOperationalStatusTone(project.operationalStatus);
+
   const outboundReferences = [
     ...(project.primaryUrl?.trim()
       ? [{ label: "Open system", url: project.primaryUrl.trim() }]
@@ -92,7 +98,7 @@ export default async function ProjectDetailPage({
       url: `/categories/${project.category}`,
     });
   }
-  breadcrumbEntries.push({ label: project.name });
+  breadcrumbEntries.push({ label: catalogCode });
 
   const isPortraitEmbeddedFrame = Boolean(
     project.embeddedFrame?.widthPixels &&
@@ -110,7 +116,6 @@ export default async function ProjectDetailPage({
           src={project.embeddedFrame.sourceUrl}
           title={project.embeddedFrame.title ?? `${project.name} embedded frame`}
           style={{
-            border: "1px solid var(--hairline)",
             width: "100%",
             height: project.embeddedFrame.heightPixels
               ? `${project.embeddedFrame.heightPixels}px`
@@ -121,37 +126,63 @@ export default async function ProjectDetailPage({
       </section>
     ) : null;
 
+  const parsedDegree = project.academicDegree
+    ? parseAcademicDegree(project.academicDegree)
+    : null;
+
   const headerContent = (
     <div
       className={`project-detail-header-content ${project.embeddedFrame && isPortraitEmbeddedFrame ? "project-detail-header-content--portrait" : ""}`}
     >
       <div className="project-detail-header-copy">
-        <h1>{project.name}</h1>
-        <div className="project-detail-metadata">
-          <span>{formatUppercasePreservingTrademarks(project.systemType)}</span>
+        <dl className="project-telemetry-strip" aria-label="System metadata">
+          <div className="project-telemetry-cell">
+            <dt className="project-telemetry-key">Catalog ID</dt>
+            <dd className="project-telemetry-value">{catalogCode}</dd>
+          </div>
+          <div className="project-telemetry-cell">
+            <dt className="project-telemetry-key">System Type</dt>
+            <dd className="project-telemetry-value">
+              {formatUppercasePreservingTrademarks(project.systemType)}
+            </dd>
+          </div>
+          <div className="project-telemetry-cell">
+            <dt className="project-telemetry-key">Status</dt>
+            <dd className="project-telemetry-value">
+              <span className="status-indicator" data-status-tone={statusTone}>
+                {formatOperationalStatus(project.operationalStatus)}
+              </span>
+            </dd>
+          </div>
           {project.releaseDate?.trim() ? (
-            <span>
-              {formatUppercasePreservingTrademarks(project.releaseDate.trim())}
-            </span>
+            <div className="project-telemetry-cell">
+              <dt className="project-telemetry-key">Release</dt>
+              <dd className="project-telemetry-value">
+                {formatUppercasePreservingTrademarks(project.releaseDate.trim())}
+              </dd>
+            </div>
           ) : null}
-          {project.academicDegree &&
-            (() => {
-              const { programLabel, institutionName } = parseAcademicDegree(
-                project.academicDegree,
-              );
-              return (
+          {parsedDegree ? (
+            <div className="project-telemetry-cell">
+              <dt className="project-telemetry-key">Program</dt>
+              <dd className="project-telemetry-value">
                 <span className="academic-degree-metadata" title={project.academicDegree}>
-                  {programLabel}
-                  {institutionName ? ` · ${institutionName}` : ""}
+                  {parsedDegree.programLabel}
+                  {parsedDegree.institutionName ? ` · ${parsedDegree.institutionName}` : ""}
                 </span>
-              );
-            })()}
-        </div>
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+
+        <h1>{project.name}</h1>
+
         <ProjectPrincipleList
           principles={project.principles ?? []}
           className="project-detail-principles"
           ariaLabel={`${project.name} principles`}
         />
+
         <p className="introductory-paragraph">{project.description || project.summary}</p>
       </div>
 
@@ -164,7 +195,6 @@ export default async function ProjectDetailPage({
             src={project.embeddedFrame.sourceUrl}
             title={project.embeddedFrame.title ?? `${project.name} embedded frame`}
             style={{
-              border: "1px solid var(--hairline)",
               width: "100%",
               height: project.embeddedFrame.heightPixels
                 ? `${project.embeddedFrame.heightPixels}px`
@@ -195,6 +225,7 @@ export default async function ProjectDetailPage({
                 aria-labelledby="capabilities-heading"
               >
                 <div className="section-heading compact">
+                  <span className="section-code-prefix">SPECIFICATION // CAPABILITIES</span>
                   <h2 id="capabilities-heading">Capabilities</h2>
                 </div>
                 <ul className="capability-list">
@@ -211,6 +242,7 @@ export default async function ProjectDetailPage({
                 aria-labelledby="external-references-heading"
               >
                 <div className="section-heading compact">
+                  <span className="section-code-prefix">EXTERNAL LINKS</span>
                   <h2 id="external-references-heading">External References</h2>
                 </div>
                 <div className="action-row">

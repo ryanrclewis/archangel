@@ -20,7 +20,7 @@
   gap: 0.6rem;
   padding: 0.7rem 1.1rem;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--ink);
   color: var(--paper);
   font-family: var(--font-mono);
@@ -105,7 +105,7 @@
   min-height: 40px;
   padding: 0.45rem 0.85rem;
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -130,7 +130,7 @@
   gap: 0.25rem;
   padding: 1rem 1.2rem;
   border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
-  border-radius: 1rem;
+  border-radius: 2px;
   background: var(--card-background);
 }
 
@@ -191,7 +191,7 @@
   min-height: 40px;
   padding: 0.5rem 1.05rem;
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--card-background);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -222,7 +222,7 @@
   min-width: 1.35rem;
   height: 1.35rem;
   padding: 0 0.35rem;
-  border-radius: 999px;
+  border-radius: 2px;
   background: color-mix(in srgb, currentColor 14%, transparent);
   font-size: 0.68rem;
   line-height: 1;
@@ -237,7 +237,7 @@
 
 .administration-panel {
   border: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
-  border-radius: 1.5rem;
+  border-radius: 2px;
   background: var(--card-background);
   padding: clamp(1.25rem, 3vw, 2.25rem);
 }
@@ -284,7 +284,7 @@
   min-height: 38px;
   padding: 0.5rem 1rem;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 2px;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
@@ -393,7 +393,7 @@
   height: 30px;
   padding: 0;
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: 2px;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
@@ -435,7 +435,7 @@
   min-height: 38px;
   padding: 0.45rem 2rem 0.45rem 0.9rem;
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -477,7 +477,7 @@
   min-height: 32px;
   padding: 0.3rem 0.75rem;
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: 2px;
   background: transparent;
   color: var(--muted);
   font-family: var(--font-mono);
@@ -531,7 +531,7 @@
   gap: 0.25rem;
   padding: 0.18rem 0.55rem;
   border: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
-  border-radius: 999px;
+  border-radius: 2px;
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 600;
@@ -574,7 +574,7 @@
 
 .administration-project-card {
   border: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
-  border-radius: 1rem;
+  border-radius: 2px;
   background: var(--paper);
   overflow: hidden;
   transition: border-color 140ms ease, background 140ms ease;
@@ -663,7 +663,7 @@
   flex-shrink: 0;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--amber) 55%, var(--hairline));
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -698,7 +698,7 @@
   padding: 0.8rem 1rem;
   margin-bottom: 1.25rem;
   border: 1px solid color-mix(in srgb, var(--blue) 40%, transparent);
-  border-radius: 0.85rem;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--blue) 7%, var(--paper));
   color: var(--ink);
   font-size: 0.84rem;
@@ -713,7 +713,7 @@
   padding: 1rem 1.05rem;
   margin-bottom: 1rem;
   border: 1px solid color-mix(in srgb, var(--amber) 50%, var(--hairline));
-  border-radius: 1.15rem;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--amber) 6%, var(--paper));
   max-height: 24rem;
   overflow-y: auto;
@@ -809,7 +809,7 @@
   padding: 3rem 1.5rem;
   text-align: center;
   border: 1px dashed var(--hairline);
-  border-radius: 1rem;
+  border-radius: 2px;
   color: var(--muted);
 }
 
@@ -832,7 +832,7 @@
   padding: 0.85rem 1.15rem;
   margin: -0.5rem -0.5rem 1.5rem;
   border: 1px solid var(--hairline);
-  border-radius: 1rem;
+  border-radius: 2px;
   background: var(--header-background);
   backdrop-filter: blur(10px);
 }
@@ -871,7 +871,7 @@
 .administration-preview-card {
   padding: 1.15rem;
   border: 1px solid var(--hairline);
-  border-radius: 1.15rem;
+  border-radius: 2px;
   background: var(--paper);
 }
 
@@ -892,7 +892,7 @@
   justify-content: space-between;
   margin-bottom: 0.9rem;
   padding: 0.8rem;
-  border-radius: 0.65rem;
+  border-radius: 2px;
   background: var(--category-artwork-background);
   color: var(--ink);
 }
@@ -972,7 +972,7 @@
   width: 100%;
   padding: 0.58rem 0.78rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.65rem;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -1012,7 +1012,7 @@
   gap: 0.55rem;
   padding: 0.5rem 0.85rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.75rem;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1077,7 +1077,7 @@
   gap: 0.35rem;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--hairline);
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1108,7 +1108,7 @@
   padding: 1.35rem;
   margin-bottom: 1.75rem;
   border: 1px solid var(--hairline);
-  border-radius: 1.15rem;
+  border-radius: 2px;
 }
 
 .administration-swatch-grid {
@@ -1163,7 +1163,7 @@
   gap: 0.55rem;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.65rem;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   text-align: left;
@@ -1197,7 +1197,7 @@
   margin-top: 0.85rem;
   padding: 0.75rem;
   border: 1px dashed var(--hairline);
-  border-radius: 0.85rem;
+  border-radius: 2px;
   background: var(--paper);
 }
 
@@ -1207,7 +1207,7 @@
   padding: 1.4rem 1.5rem;
   margin-bottom: 1.4rem;
   border: 1px solid var(--hairline);
-  border-radius: 1.15rem;
+  border-radius: 2px;
   background: var(--paper);
 }
 
@@ -1226,7 +1226,7 @@
   align-items: center;
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.85rem;
+  border-radius: 2px;
   background: var(--paper);
   transition: border-color 140ms ease, opacity 140ms ease;
 }
@@ -1256,7 +1256,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--hairline);
-  border-radius: 1.15rem;
+  border-radius: 2px;
   background: var(--paper);
   transition: border-color 150ms ease, transform 150ms ease;
 }
@@ -1284,7 +1284,7 @@
   top: 0.7rem;
   left: 0.7rem;
   padding: 0.25rem 0.65rem;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--ink);
   color: var(--paper);
   font-family: var(--font-mono);
@@ -1334,7 +1334,7 @@
   padding: 1.75rem 1.25rem;
   margin-bottom: 1.5rem;
   border: 1.5px dashed var(--hairline);
-  border-radius: 1.15rem;
+  border-radius: 2px;
   background: var(--paper);
   text-align: center;
   cursor: pointer;

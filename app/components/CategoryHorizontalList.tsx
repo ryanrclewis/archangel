@@ -2,9 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/app/components/InterfaceIcons";
+import {
+  ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@/app/components/InterfaceIcons";
 import { ProjectPrincipleList } from "@/app/components/ProjectPrincipleList";
-import type { Project } from "@/app/data/project_catalog";
+import {
+  formatOperationalStatus,
+  getOperationalStatusTone,
+  getProjectCatalogCode,
+  type Project,
+} from "@/app/data/project_catalog";
 import { computePrincipleHoverVariables } from "@/app/utilities/principle_color_computation";
 import { formatUppercasePreservingTrademarks } from "@/app/utilities/trademark_casing";
 
@@ -50,7 +59,12 @@ export function CategoryHorizontalList({ projects }: CategoryHorizontalListPrope
   return (
     <section className="category-gallery-section" aria-labelledby="category-gallery-heading">
       <div className="category-gallery-heading">
-        <h2 id="category-gallery-heading">Cataloged Projects</h2>
+        <div>
+          <span className="section-code-prefix">
+            CATALOGED SPECIFICATIONS ({String(projects.length).padStart(2, "0")})
+          </span>
+          <h2 id="category-gallery-heading">Cataloged Projects</h2>
+        </div>
         <div className="category-gallery-controls">
           <button
             type="button"
@@ -58,7 +72,7 @@ export function CategoryHorizontalList({ projects }: CategoryHorizontalListPrope
             disabled={!canScrollBackward}
             aria-label="Scroll to previous projects"
           >
-            <ChevronLeftIcon size="1.15rem" />
+            <ChevronLeftIcon size="1.05rem" />
           </button>
           <button
             type="button"
@@ -66,7 +80,7 @@ export function CategoryHorizontalList({ projects }: CategoryHorizontalListPrope
             disabled={!canScrollForward}
             aria-label="Scroll to next projects"
           >
-            <ChevronRightIcon size="1.15rem" />
+            <ChevronRightIcon size="1.05rem" />
           </button>
         </div>
       </div>
@@ -83,6 +97,10 @@ export function CategoryHorizontalList({ projects }: CategoryHorizontalListPrope
           const hoverVariables = primaryPrinciple?.name
             ? computePrincipleHoverVariables(primaryPrinciple.name, primaryPrinciple.colorHex)
             : undefined;
+          const catalogCode = getProjectCatalogCode(project);
+          const statusTone = getOperationalStatusTone(project.operationalStatus);
+          const hasCaseStudy = Boolean(project.caseStudy?.trim());
+
           return (
             <article
               className="category-project-card"
@@ -93,22 +111,23 @@ export function CategoryHorizontalList({ projects }: CategoryHorizontalListPrope
               <Link
                 href={`/projects/${project.identifier}`}
                 className="card-overlay-link"
-                aria-label={`${project.name} — View project`}
+                aria-label={`${project.name} — Open specification`}
               />
-              <div
-                className="category-project-artwork"
-                data-tone={project.organizations?.[0]?.accentTone ?? "muted"}
-              >
-                <div className="category-project-artwork-footer">
-                  {project.symbol && (
-                    <span className="category-project-symbol" aria-hidden="true">
-                      {project.symbol}
-                    </span>
-                  )}
-                </div>
+              <div className="category-project-schematic-strip">
+                <span className="catalog-serial-code">{catalogCode}</span>
+                <span className="status-indicator" data-status-tone={statusTone}>
+                  {formatOperationalStatus(project.operationalStatus)}
+                </span>
               </div>
               <div className="category-project-metadata">
                 <span>{formatUppercasePreservingTrademarks(project.systemType)}</span>
+                {project.releaseDate?.trim() ? (
+                  <span>
+                    {formatUppercasePreservingTrademarks(project.releaseDate.trim())}
+                  </span>
+                ) : hasCaseStudy ? (
+                  <span className="case-study-indicator">Case Study</span>
+                ) : null}
               </div>
               <h3>{project.name}</h3>
               <p>{project.summary || project.description}</p>
@@ -118,7 +137,8 @@ export function CategoryHorizontalList({ projects }: CategoryHorizontalListPrope
                 ariaLabel={`${project.name} principles`}
               />
               <span className="category-project-action" aria-hidden="true">
-                View project
+                <span>Open specification</span>
+                <ArrowRightIcon size="0.9em" />
               </span>
             </article>
           );
