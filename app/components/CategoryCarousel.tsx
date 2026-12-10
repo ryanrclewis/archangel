@@ -21,9 +21,11 @@ export type CategoryCtaCard = {
 type Props = {
   projects: Project[];
   ctaCard?: CategoryCtaCard;
+  ctaCards?: CategoryCtaCard[];
 };
 
-export function CategoryCarousel({ projects, ctaCard }: Props) {
+export function CategoryCarousel({ projects, ctaCard, ctaCards }: Props) {
+  const resolvedCtaCards = ctaCards ?? (ctaCard ? [ctaCard] : []);
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
@@ -46,7 +48,7 @@ export function CategoryCarousel({ projects, ctaCard }: Props) {
       el.removeEventListener("scroll", updateScrollBounds);
       window.removeEventListener("resize", updateScrollBounds);
     };
-  }, [updateScrollBounds, projects.length, ctaCard]);
+  }, [updateScrollBounds, projects.length, resolvedCtaCards.length]);
 
   const move = (direction: number) => {
     const el = trackRef.current;
@@ -132,30 +134,41 @@ export function CategoryCarousel({ projects, ctaCard }: Props) {
           );
         })}
 
-        {ctaCard && (
-          <article className="category-project-card category-project-card--cta">
-            <a
-              href={ctaCard.href}
-              className="card-stretched-link"
-              aria-label={`${ctaCard.title}: ${ctaCard.ctaLabel}`}
-            />
-            <div className="category-project-art" data-tone={ctaCard.tone ?? "amber"}>
-              <div className="category-project-art-bottom">
-                <span className="category-project-emoji" aria-hidden="true">
-                  {ctaCard.emoji}
-                </span>
+        {resolvedCtaCards.map((card) => {
+          const isInternal = card.href.startsWith("/");
+          return (
+            <article className="category-project-card category-project-card--cta" key={`${card.title}-${card.href}`}>
+              {isInternal ? (
+                <Link
+                  href={card.href}
+                  className="card-stretched-link"
+                  aria-label={`${card.title}: ${card.ctaLabel}`}
+                />
+              ) : (
+                <a
+                  href={card.href}
+                  className="card-stretched-link"
+                  aria-label={`${card.title}: ${card.ctaLabel}`}
+                />
+              )}
+              <div className="category-project-art" data-tone={card.tone ?? "amber"}>
+                <div className="category-project-art-bottom">
+                  <span className="category-project-emoji" aria-hidden="true">
+                    {card.emoji}
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className="category-project-meta">
-              <span>{formatUppercaseLabel(ctaCard.type)}</span>
-            </div>
-            <h3>{ctaCard.title}</h3>
-            <p>{ctaCard.description}</p>
-            <span className="category-project-link category-project-link--cta" aria-hidden="true">
-              {ctaCard.ctaLabel}
-            </span>
-          </article>
-        )}
+              <div className="category-project-meta">
+                <span>{formatUppercaseLabel(card.type)}</span>
+              </div>
+              <h3>{card.title}</h3>
+              <p>{card.description}</p>
+              <span className="category-project-link category-project-link--cta" aria-hidden="true">
+                {card.ctaLabel}
+              </span>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

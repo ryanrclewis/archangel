@@ -16,6 +16,40 @@ export type CvEntry = {
 
 export const bespokeEntries: CvEntry[] = [
   {
+    id: "it-environments",
+    timeframe: "Ongoing",
+    status: "IT Infrastructure",
+    title: "Business & School IT",
+    organization: "Michigan Businesses & Schools",
+    summary:
+      "Tailored IT environment consulting and deployment for businesses, nonprofits, and schools across Michigan—covering networking, device management, security, and everyday staff and classroom tools.",
+    highlights: [
+      "Vendor-neutral planning around each organization's size, budget, security requirements, and day-to-day workflows.",
+      "End-to-end setup for campus and office Wi-Fi, segmented networks, MDM, Microsoft 365/Google Workspace, backups, and staff handoff.",
+    ],
+    links: [
+      { label: "Business & School IT", href: "/projects/it-environments" },
+      { label: "Submit an IT Inquiry", href: "/projects/it-environments#inquiry" },
+    ],
+  },
+  {
+    id: "smart-home",
+    timeframe: "Ongoing",
+    status: "Home Technology",
+    title: "Smart Home Installation",
+    organization: "Michigan Residential Clients",
+    summary:
+      "Tailored smart home consulting and installation across Michigan covering custom smart home automation, security systems, and Starlink satellite internet setup.",
+    highlights: [
+      "Personalized system design around each household's routines, preferred ecosystems, and privacy goals.",
+      "End-to-end installation for smart lighting, climate, locks, cameras, sensors, whole-home Wi-Fi, and Starlink.",
+    ],
+    links: [
+      { label: "Smart Home Installation", href: "/projects/smart-home" },
+      { label: "Submit a Michigan Inquiry", href: "/projects/smart-home#inquiry" },
+    ],
+  },
+  {
     id: "heirloom",
     timeframe: "In Progress",
     status: "iOS Application",

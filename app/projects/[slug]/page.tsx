@@ -4,9 +4,12 @@ import { BreadcrumbNav, type BreadcrumbItem } from "@/app/components/BreadcrumbN
 import { PageLayout } from "@/app/components/PageLayout";
 import { ProjectClients } from "@/app/components/ProjectClients";
 import { CaseStudyMarkdown } from "@/app/components/CaseStudyMarkdown";
+import { BusinessSchoolItInquiryForm } from "@/app/components/BusinessSchoolItInquiryForm";
+import { SmartHomeInquiryForm } from "@/app/components/SmartHomeInquiryForm";
 import { ArrowUpRightIcon } from "@/app/components/SfSymbols";
 import { formatUppercaseLabel } from "@/app/utils/brandText";
 import { getProjectById, getProjectIds, type ProjectSection } from "../../data/projects";
+import siteConfig from "../../data/site-config.json";
 
 const SECTION_LABELS: Record<ProjectSection, string> = {
   bespoke: "Bespoke",
@@ -162,19 +165,26 @@ export default async function ProjectPage({ params }: RouteProps) {
                   <h2 id="resources-title">Links</h2>
                 </div>
                 <div className="action-row">
-                  {projectLinks.map((link, index) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      className={index === 0 ? "button-primary" : "button-secondary"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span>{link.label}</span>
-                      <ArrowUpRightIcon size="0.95em" className="inline-symbol" />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  ))}
+                  {projectLinks.map((link, index) => {
+                    const isAnchorLink = link.href.startsWith("#");
+                    return (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        className={index === 0 ? "button-primary" : "button-secondary"}
+                        target={isAnchorLink ? undefined : "_blank"}
+                        rel={isAnchorLink ? undefined : "noopener noreferrer"}
+                      >
+                        <span>{link.label}</span>
+                        {!isAnchorLink && (
+                          <>
+                            <ArrowUpRightIcon size="0.95em" className="inline-symbol" />
+                            <span className="sr-only"> (opens in a new tab)</span>
+                          </>
+                        )}
+                      </a>
+                    );
+                  })}
                 </div>
               </section>
             ) : null}
@@ -185,6 +195,14 @@ export default async function ProjectPage({ params }: RouteProps) {
           <section className="detail-case-study" aria-label={`${project.name} case study`}>
             <CaseStudyMarkdown markdown={project.caseStudy} />
           </section>
+        ) : null}
+
+        {project.inquiryType === "smart-home" ? (
+          <SmartHomeInquiryForm contactEmail={siteConfig.contactEmail} />
+        ) : null}
+
+        {project.inquiryType === "it-environments" ? (
+          <BusinessSchoolItInquiryForm contactEmail={siteConfig.contactEmail} />
         ) : null}
       </article>
     </PageLayout>

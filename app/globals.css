@@ -2236,6 +2236,260 @@ h3 {
   border-top: 1px solid var(--ink);
 }
 
+/* ── Smart Home & Business/School IT Inquiry Forms ────────────────────────── */
+
+.inquiry-band {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 1px solid var(--hairline);
+  border-radius: 1.25rem;
+  background: var(--paper-warm);
+  scroll-margin-top: calc(var(--header-height) + 1.5rem);
+}
+
+.inquiry-header {
+  max-width: 50rem;
+  margin-bottom: 1.75rem;
+}
+
+.inquiry-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inquiry-region-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--blue);
+  color: var(--on-accent);
+  background: var(--blue);
+}
+
+.inquiry-eyebrow-meta {
+  color: var(--muted);
+}
+
+.inquiry-header h2 {
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+}
+
+.inquiry-lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  max-width: 56rem;
+}
+
+.inquiry-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.25rem;
+}
+
+.inquiry-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.inquiry-field label,
+.inquiry-fieldset legend {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.inquiry-required {
+  color: var(--red);
+}
+
+.inquiry-field input,
+.inquiry-field select,
+.inquiry-field textarea {
+  width: 100%;
+  border: 1px solid var(--hairline);
+  border-radius: 0.75rem;
+  background: var(--surface-elevated);
+  color: var(--ink);
+  padding: 0.72rem 0.9rem;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  transition: border-color 140ms ease;
+}
+
+.inquiry-field input::placeholder,
+.inquiry-field textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+.inquiry-field input:focus-visible,
+.inquiry-field select:focus-visible,
+.inquiry-field textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-color: var(--blue);
+}
+
+.inquiry-field input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.inquiry-field textarea {
+  resize: vertical;
+  min-height: 6.5rem;
+}
+
+.inquiry-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.inquiry-error {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.inquiry-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inquiry-fieldset legend {
+  margin-bottom: 0.7rem;
+  padding: 0;
+}
+
+.inquiry-service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.inquiry-service-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.9rem;
+  background: var(--surface-elevated);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.inquiry-service-option:hover {
+  border-color: var(--ink);
+}
+
+.inquiry-service-option.is-selected {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface-elevated));
+}
+
+.inquiry-service-option input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.15rem;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+
+.inquiry-service-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.inquiry-service-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.inquiry-service-detail {
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.inquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.inquiry-direct-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.inquiry-direct-note a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inquiry-confirmation {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--blue);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface-elevated));
+  max-width: 56rem;
+}
+
+.inquiry-confirmation h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.inquiry-confirmation p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.inquiry-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .inquiry-field-grid,
+  .inquiry-service-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .case-study-body {
   width: 100%;
   max-width: 72rem;
@@ -2251,7 +2505,6 @@ h3 {
 .case-study-p,
 .case-study-list,
 .case-study-quote,
-.case-study-callout,
 .case-study-hr {
   max-width: 52rem;
 }
@@ -2364,53 +2617,6 @@ h3 {
 }
 
 .case-study-quote .case-study-p:last-child {
-  margin-bottom: 0;
-}
-
-.case-study-callout {
-  margin: 1.5rem 0;
-  padding: 1.1rem 1.3rem;
-  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--hairline));
-  border-left: 4px solid var(--amber);
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--amber) 7%, var(--paper));
-}
-
-.case-study-callout--note,
-.case-study-callout--tip {
-  border-color: color-mix(in srgb, var(--blue) 45%, var(--hairline));
-  border-left-color: var(--blue);
-  background: color-mix(in srgb, var(--blue) 6%, var(--paper));
-}
-
-.case-study-callout--warning,
-.case-study-callout--caution {
-  border-color: color-mix(in srgb, var(--red) 45%, var(--hairline));
-  border-left-color: var(--red);
-  background: color-mix(in srgb, var(--red) 6%, var(--paper));
-}
-
-.case-study-callout-label {
-  margin: 0 0 0.45rem;
-  color: var(--amber);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.case-study-callout--note .case-study-callout-label,
-.case-study-callout--tip .case-study-callout-label {
-  color: var(--blue);
-}
-
-.case-study-callout--warning .case-study-callout-label,
-.case-study-callout--caution .case-study-callout-label {
-  color: var(--red);
-}
-
-.case-study-callout-body .case-study-p:last-child,
-.case-study-callout-body .case-study-list:last-child {
   margin-bottom: 0;
 }
 

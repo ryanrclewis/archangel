@@ -51,6 +51,7 @@ export type Project = {
   version?: string;
   externalLinks?: ProjectLink[];
   caseStudy?: string;
+  inquiryType?: "smart-home" | "it-environments";
   needsWork?: boolean;
   portfolioSuggestions?: string[];
 };
