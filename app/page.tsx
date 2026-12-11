@@ -134,7 +134,7 @@ export default function Home() {
       <section className="work-band homepage-section" id="bespoke" aria-labelledby="work-title">
         <div className="section-heading">
           <h2 id="work-title">
-            <Link href="/categories/bespoke" className="section-heading-link">
+            <Link href="/categories/bespoke" prefetch={false} className="section-heading-link">
               <span>🧵 Bespoke</span>
               <span className="section-heading-chevron" aria-hidden="true">
                 <ChevronRightIcon size="1em" />
@@ -151,7 +151,7 @@ export default function Home() {
       <section className="systems-band homepage-section" id="government" aria-labelledby="systems-title">
         <div className="section-heading">
           <h2 id="systems-title">
-            <Link href="/categories/government" className="section-heading-link">
+            <Link href="/categories/government" prefetch={false} className="section-heading-link">
               <span>🏛️ Government</span>
               <span className="section-heading-chevron" aria-hidden="true">
                 <ChevronRightIcon size="1em" />
@@ -168,7 +168,7 @@ export default function Home() {
       <section className="archive-band homepage-section" id="industry" aria-labelledby="archive-title">
         <div className="section-heading">
           <h2 id="archive-title">
-            <Link href="/categories/industry" className="section-heading-link">
+            <Link href="/categories/industry" prefetch={false} className="section-heading-link">
               <span>🏭 Industry</span>
               <span className="section-heading-chevron" aria-hidden="true">
                 <ChevronRightIcon size="1em" />
@@ -185,7 +185,7 @@ export default function Home() {
       <section className="university-band homepage-section" id="research" aria-labelledby="university-title">
         <div className="section-heading">
           <h2 id="university-title">
-            <Link href="/categories/research" className="section-heading-link">
+            <Link href="/categories/research" prefetch={false} className="section-heading-link">
               <span>📚 Research</span>
               <span className="section-heading-chevron" aria-hidden="true">
                 <ChevronRightIcon size="1em" />

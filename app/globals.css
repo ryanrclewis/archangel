@@ -18,7 +18,7 @@
   --purple: #5c399b;
   --white: #ffffff;
   --on-accent: #ffffff;
-  --body-background: var(--bg-image, url("/background.jpeg")) left/cover no-repeat;
+  --body-background: var(--bg-image, url("/background-painting.webp")) left/cover no-repeat;
   --shell-background: rgba(247, 244, 236, 0.94);
   --header-background: rgba(247, 244, 236, 0.96);
   --backdrop-background: rgba(247, 244, 236, 0.18);
@@ -38,9 +38,9 @@
   --palette-footer-background: var(--white);
   /* Apple devices use native system fonts (automatic SF Pro Text / Display optical sizing & New York / SF Mono);
      non-Apple platforms fall back to self-hosted webfonts. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --font-serif: ui-serif, "New York", "Iowan Old Style", "Palatino", "Palatino Linotype", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-serif: ui-serif, "New York", "Iowan Old Style", "Palatino", "Palatino Linotype", Georgia, serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
 }
 
 :root[data-theme="light"] {
@@ -67,7 +67,7 @@
     --on-accent: #171817;
     --body-background:
       linear-gradient(rgba(12, 14, 15, 0.78), rgba(12, 14, 15, 0.78)),
-      var(--bg-image, url("/background.jpeg")) left/cover no-repeat;
+      var(--bg-image, url("/background-painting.webp")) left/cover no-repeat;
     --shell-background: rgba(23, 24, 23, 0.96);
     --header-background: rgba(23, 24, 23, 0.9);
     --backdrop-background: rgba(12, 13, 12, 0.52);
@@ -107,7 +107,7 @@
   --on-accent: #171817;
   --body-background:
     linear-gradient(rgba(12, 14, 15, 0.78), rgba(12, 14, 15, 0.78)),
-    var(--bg-image, url("/background.jpeg")) left/cover no-repeat;
+    var(--bg-image, url("/background-painting.webp")) left/cover no-repeat;
   --shell-background: rgba(23, 24, 23, 0.96);
   --header-background: rgba(23, 24, 23, 0.9);
   --backdrop-background: rgba(12, 13, 12, 0.52);
@@ -130,69 +130,76 @@
 @font-face {
   font-family: "SF Pro Display";
   src:
-    url("/fonts/SF-Pro-Display-Regular.woff2") format("woff2"),
     local("SF Pro Display"),
     local("SFProDisplay-Regular"),
-    local("San Francisco");
+    local("San Francisco"),
+    url("/fonts/SF-Pro-Display-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2074, U+20AC, U+2122, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "SF Pro Display";
   src:
-    url("/fonts/SF-Pro-Display-Semibold.woff2") format("woff2"),
     local("SF Pro Display Semibold"),
     local("SFProDisplay-Semibold"),
-    local("San Francisco");
+    local("San Francisco"),
+    url("/fonts/SF-Pro-Display-Semibold.woff2") format("woff2");
   font-style: normal;
   font-weight: 600;
   font-display: swap;
+  unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2074, U+20AC, U+2122, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "SF Mono";
   src:
-    url("/fonts/SF-Mono-Regular.woff2") format("woff2"),
     local("SF Mono"),
-    local("SFMono-Regular");
+    local("SFMono-Regular"),
+    url("/fonts/SF-Mono-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2074, U+20AC, U+2122, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "SF Mono";
   src:
-    url("/fonts/SF-Mono-Semibold.woff2") format("woff2"),
     local("SF Mono Semibold"),
-    local("SFMono-Semibold");
+    local("SFMono-Semibold"),
+    url("/fonts/SF-Mono-Semibold.woff2") format("woff2");
   font-style: normal;
   font-weight: 600;
   font-display: swap;
+  unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2074, U+20AC, U+2122, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "New York";
   src:
-    url("/fonts/NewYork.woff2") format("woff2"),
     local("New York"),
-    local("NewYork-Regular");
+    local("NewYork-Regular"),
+    url("/fonts/NewYork.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2074, U+20AC, U+2122, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "New York";
   src:
-    url("/fonts/NewYorkMedium-Medium.woff2") format("woff2"),
     local("New York Medium"),
-    local("NewYork-Medium");
+    local("NewYorkMedium-Medium"),
+    local("NewYork-Medium"),
+    url("/fonts/NewYorkMedium-Medium.woff2") format("woff2");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
+  unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+2074, U+20AC, U+2122, U+FEFF, U+FFFD;
 }
 
 body {
@@ -824,16 +831,20 @@ a {
 }
 
 .category-project-emoji {
+  display: inline-block;
   font-size: 3.75rem;
   line-height: 1;
   filter: var(--emoji-shadow);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .category-project-card:hover .category-project-emoji,
 .category-project-card:focus-visible .category-project-emoji,
 .category-project-card:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  transform: translateY(-4px) scale(1.1) rotate(-4deg);
+  transform: translate3d(0, -4px, 0) rotate(-4deg) scale(1.1);
 }
 
 .category-project-meta {
@@ -1678,176 +1689,166 @@ h3 {
 }
 
 .project-card-emoji {
+  display: inline-block;
   font-size: clamp(2.25rem, 3.2vw, 2.85rem);
   line-height: 1;
   text-transform: none;
   letter-spacing: 0;
   filter: var(--emoji-shadow);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-card:hover .project-card-emoji,
 .project-card:focus-visible .project-card-emoji,
 .project-card:has(.card-stretched-link:focus-visible) .project-card-emoji {
-  transform: translateY(-3px) scale(1.12) rotate(-4deg);
+  transform: translate3d(0, -3px, 0) rotate(-4deg) scale(1.12);
+}
+
+.project-card[data-project="saintstombs"] .project-card-emoji,
+.category-project-card[data-project="saintstombs"] .category-project-emoji,
+.project-card[data-project="heirloom"] .project-card-emoji,
+.category-project-card[data-project="heirloom"] .category-project-emoji,
+.project-card[data-project="healthy-habits"] .project-card-emoji,
+.category-project-card[data-project="healthy-habits"] .category-project-emoji {
+  transform-origin: center bottom;
 }
 
 @keyframes emoji-car-drive {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    animation-timing-function: ease-in;
   }
-  16% {
-    transform: translate(4px, 1px) rotate(2deg) scale(1.06);
-  }
-  45% {
-    transform: translate(-10px, -1.5px) rotate(-1deg) scale(1.08);
-  }
-  72% {
-    transform: translate(-19px, 0.5px) rotate(0.5deg) scale(1.08);
+  20% {
+    transform: translate3d(4px, 0.5px, 0) rotate(2deg) scale(1.05);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   100% {
-    transform: translate(-24px, -1px) rotate(0deg) scale(1.08);
+    transform: translate3d(-22px, -1px, 0) rotate(0deg) scale(1.08);
   }
 }
 
 @keyframes emoji-rocket-launch {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    animation-timing-function: ease-in-out;
   }
-  18% {
-    transform: translate(-2px, 2px) rotate(-2deg) scale(1.05);
-  }
-  30% {
-    transform: translate(-1px, 3px) rotate(2deg) scale(1.06);
+  24% {
+    transform: translate3d(-2px, 2px, 0) rotate(-3deg) scale(1.04);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   100% {
-    transform: translate(16px, -18px) rotate(4deg) scale(1.14);
+    transform: translate3d(16px, -18px, 0) rotate(4deg) scale(1.14);
   }
 }
 
 @keyframes emoji-headstone-rise {
   0% {
-    transform: translateY(0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    animation-timing-function: ease-in;
   }
-  20% {
-    transform: translateY(3px) rotate(-1.5deg) scale(0.98);
+  22% {
+    transform: translate3d(0, 2px, 0) rotate(-1.5deg) scale(0.98);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  52% {
-    transform: translateY(-7px) rotate(1.5deg) scale(1.1);
-  }
-  72% {
-    transform: translateY(-2px) rotate(-0.8deg) scale(1.08);
-  }
-  86% {
-    transform: translateY(-4px) rotate(0.4deg) scale(1.09);
+  65% {
+    transform: translate3d(0, -6px, 0) rotate(1deg) scale(1.1);
+    animation-timing-function: ease-out;
   }
   100% {
-    transform: translateY(-3px) rotate(0deg) scale(1.08);
+    transform: translate3d(0, -3px, 0) rotate(0deg) scale(1.08);
   }
 }
 
 @keyframes emoji-clock-chime {
   0% {
-    transform: translateY(0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
-  15% {
-    transform: translateY(-1px) rotate(-8deg) scale(1.06);
-  }
-  32% {
-    transform: translateY(-2px) rotate(8deg) scale(1.09);
+  22% {
+    transform: translate3d(0, -2px, 0) rotate(-8deg) scale(1.07);
   }
   48% {
-    transform: translateY(-3px) rotate(-6deg) scale(1.11);
+    transform: translate3d(0, -3px, 0) rotate(7deg) scale(1.1);
   }
-  64% {
-    transform: translateY(-3px) rotate(5deg) scale(1.11);
-  }
-  80% {
-    transform: translateY(-2px) rotate(-2.5deg) scale(1.09);
+  74% {
+    transform: translate3d(0, -2.5px, 0) rotate(-3.5deg) scale(1.09);
   }
   100% {
-    transform: translateY(-2px) rotate(0deg) scale(1.08);
+    transform: translate3d(0, -2px, 0) rotate(0deg) scale(1.08);
   }
 }
 
 @keyframes emoji-wave-swell {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    animation-timing-function: ease-in-out;
   }
-  25% {
-    transform: translate(4px, 3px) rotate(6deg) scale(1.04, 0.94);
+  28% {
+    transform: translate3d(4px, 3px, 0) rotate(6deg) scale(1.02);
+    animation-timing-function: ease-in-out;
   }
-  58% {
-    transform: translate(-6px, -6px) rotate(-10deg) scale(1.12, 1.14);
-  }
-  80% {
-    transform: translate(-11px, 1px) rotate(-4deg) scale(1.14, 0.98);
+  64% {
+    transform: translate3d(-7px, -6px, 0) rotate(-9deg) scale(1.13);
+    animation-timing-function: ease-out;
   }
   100% {
-    transform: translate(-8px, -2px) rotate(-5deg) scale(1.1);
+    transform: translate3d(-9px, -2px, 0) rotate(-4deg) scale(1.1);
   }
 }
 
 @keyframes emoji-palette-swirl {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    animation-timing-function: ease-in-out;
   }
-  22% {
-    transform: translate(-2px, -3px) rotate(-14deg) scale(1.08);
-  }
-  44% {
-    transform: translate(3px, 1px) rotate(12deg) scale(1.11);
+  30% {
+    transform: translate3d(-2px, -3px, 0) rotate(-14deg) scale(1.08);
+    animation-timing-function: ease-in-out;
   }
   66% {
-    transform: translate(-1px, -5px) rotate(-8deg) scale(1.13);
-  }
-  84% {
-    transform: translate(1px, -3px) rotate(5deg) scale(1.11);
+    transform: translate3d(2px, -4px, 0) rotate(10deg) scale(1.12);
+    animation-timing-function: ease-out;
   }
   100% {
-    transform: translate(0, -3px) rotate(-6deg) scale(1.1);
+    transform: translate3d(0, -3px, 0) rotate(-6deg) scale(1.1);
   }
 }
 
 @keyframes emoji-headphones-groove {
   0% {
-    transform: translateY(0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
-  18% {
-    transform: translateY(-5px) rotate(-9deg) scale(1.12, 1.06);
+  25% {
+    transform: translate3d(0, -5px, 0) rotate(-9deg) scale(1.11);
   }
-  36% {
-    transform: translateY(2px) rotate(-3deg) scale(1.03, 0.96);
-  }
-  56% {
-    transform: translateY(-6px) rotate(9deg) scale(1.14, 1.07);
+  50% {
+    transform: translate3d(0, 1px, 0) rotate(0deg) scale(1.04);
   }
   76% {
-    transform: translateY(1px) rotate(3deg) scale(1.05, 0.98);
+    transform: translate3d(0, -5px, 0) rotate(8deg) scale(1.12);
   }
   100% {
-    transform: translateY(-3px) rotate(-4deg) scale(1.1);
+    transform: translate3d(0, -3px, 0) rotate(-4deg) scale(1.1);
   }
 }
 
 @keyframes emoji-seedling-sprout {
   0% {
-    transform: translateY(0) scale(1, 1) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    animation-timing-function: ease-in;
   }
-  20% {
-    transform: translateY(2px) scale(1.08, 0.84) rotate(0deg);
+  22% {
+    transform: translate3d(0, 2px, 0) rotate(0deg) scale(0.92);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  52% {
-    transform: translateY(-5px) scale(0.94, 1.2) rotate(-5deg);
-  }
-  74% {
-    transform: translateY(-2px) scale(1.1, 1.06) rotate(4deg);
-  }
-  88% {
-    transform: translateY(-3px) scale(1.06, 1.1) rotate(-2deg);
+  62% {
+    transform: translate3d(0, -5px, 0) rotate(-5deg) scale(1.14);
+    animation-timing-function: ease-out;
   }
   100% {
-    transform: translateY(-3px) scale(1.09, 1.09) rotate(0deg);
+    transform: translate3d(0, -3px, 0) rotate(2deg) scale(1.1);
   }
 }
 
@@ -1857,7 +1858,8 @@ h3 {
 .category-project-card[data-project="gm"]:hover .category-project-emoji,
 .category-project-card[data-project="gm"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="gm"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  animation: emoji-car-drive 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(-22px, -1px, 0) rotate(0deg) scale(1.08);
+  animation: emoji-car-drive 650ms linear forwards;
 }
 
 .project-card[data-project="nsfm"]:hover .project-card-emoji,
@@ -1866,7 +1868,8 @@ h3 {
 .category-project-card[data-project="nsfm"]:hover .category-project-emoji,
 .category-project-card[data-project="nsfm"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="nsfm"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  animation: emoji-rocket-launch 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(16px, -18px, 0) rotate(4deg) scale(1.14);
+  animation: emoji-rocket-launch 680ms linear forwards;
 }
 
 .project-card[data-project="saintstombs"]:hover .project-card-emoji,
@@ -1875,8 +1878,8 @@ h3 {
 .category-project-card[data-project="saintstombs"]:hover .category-project-emoji,
 .category-project-card[data-project="saintstombs"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="saintstombs"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  transform-origin: center bottom;
-  animation: emoji-headstone-rise 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(0, -3px, 0) rotate(0deg) scale(1.08);
+  animation: emoji-headstone-rise 720ms linear forwards;
 }
 
 .project-card[data-project="heirloom"]:hover .project-card-emoji,
@@ -1885,8 +1888,8 @@ h3 {
 .category-project-card[data-project="heirloom"]:hover .category-project-emoji,
 .category-project-card[data-project="heirloom"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="heirloom"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  transform-origin: center bottom;
-  animation: emoji-clock-chime 780ms ease-in-out forwards;
+  transform: translate3d(0, -2px, 0) rotate(0deg) scale(1.08);
+  animation: emoji-clock-chime 820ms ease-in-out forwards;
 }
 
 .project-card[data-project="wwat-modernization"]:hover .project-card-emoji,
@@ -1895,7 +1898,8 @@ h3 {
 .category-project-card[data-project="wwat-modernization"]:hover .category-project-emoji,
 .category-project-card[data-project="wwat-modernization"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="wwat-modernization"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  animation: emoji-wave-swell 740ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(-9px, -2px, 0) rotate(-4deg) scale(1.1);
+  animation: emoji-wave-swell 760ms linear forwards;
 }
 
 .project-card[data-project="digital-guidelines"]:hover .project-card-emoji,
@@ -1904,7 +1908,8 @@ h3 {
 .category-project-card[data-project="digital-guidelines"]:hover .category-project-emoji,
 .category-project-card[data-project="digital-guidelines"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="digital-guidelines"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  animation: emoji-palette-swirl 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(0, -3px, 0) rotate(-6deg) scale(1.1);
+  animation: emoji-palette-swirl 760ms linear forwards;
 }
 
 .project-card[data-project="listening-to-users"]:hover .project-card-emoji,
@@ -1913,7 +1918,8 @@ h3 {
 .category-project-card[data-project="listening-to-users"]:hover .category-project-emoji,
 .category-project-card[data-project="listening-to-users"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="listening-to-users"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  animation: emoji-headphones-groove 720ms cubic-bezier(0.34, 1.3, 0.64, 1) forwards;
+  transform: translate3d(0, -3px, 0) rotate(-4deg) scale(1.1);
+  animation: emoji-headphones-groove 780ms ease-in-out forwards;
 }
 
 .project-card[data-project="healthy-habits"]:hover .project-card-emoji,
@@ -1922,8 +1928,8 @@ h3 {
 .category-project-card[data-project="healthy-habits"]:hover .category-project-emoji,
 .category-project-card[data-project="healthy-habits"]:focus-visible .category-project-emoji,
 .category-project-card[data-project="healthy-habits"]:has(.card-stretched-link:focus-visible) .category-project-emoji {
-  transform-origin: center bottom;
-  animation: emoji-seedling-sprout 740ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(0, -3px, 0) rotate(2deg) scale(1.1);
+  animation: emoji-seedling-sprout 760ms linear forwards;
 }
 
 /* ── Value & Phrase Chips ─────────────────────────────────────────────────── */
@@ -2929,11 +2935,15 @@ ol.case-study-list {
 
 .typewriter-phrase {
   display: block;
+  min-height: 1em;
+  min-height: 1lh;
   white-space: nowrap;
   overflow: visible;
 }
 
-.typewriter-caret {
+.typewriter-caret,
+.typewriter-text--caret::after {
+  content: "";
   display: inline-block;
   width: 0.12em;
   height: 0.94em;
@@ -3682,7 +3692,8 @@ ol.case-study-list {
     scroll-behavior: auto !important;
   }
 
-  .typewriter-caret {
+  .typewriter-caret,
+  .typewriter-text--caret::after {
     display: none;
   }
 

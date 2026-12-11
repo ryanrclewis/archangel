@@ -111,6 +111,7 @@ export default async function TagPage({ params }: PageProps) {
                 <Link
                   key={item.slug}
                   href={`/tags/${item.slug}`}
+                  prefetch={false}
                   className={`client-chip client-chip-link tag-switcher-chip ${isCurrent ? "is-current" : ""}`}
                   style={getPhraseChipStyle(item.name, item.color)}
                   aria-current={isCurrent ? "page" : undefined}

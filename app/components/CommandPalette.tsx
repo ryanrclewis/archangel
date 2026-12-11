@@ -9,13 +9,15 @@ import {
   XmarkCircleFillIcon,
 } from "@/app/components/SfSymbols";
 import {
-  formatTagTitle,
-  getAllProjectTags,
-  projects,
-  type Project,
-} from "@/app/data/projects";
+  formatTagTitleClient,
+  getAllSearchableProjectTags,
+  searchableProjects,
+  type SearchableProject,
+} from "@/app/data/projects-client";
 import { getPhraseChipStyle } from "@/app/utils/phraseStyles";
 import { searchProjects } from "@/app/utils/searchProjects";
+
+export type InitialPaletteTrigger = "hover" | "pin" | null;
 
 const QUICK_LINK_PROJECT_IDS = [
   "saintstombs",
@@ -26,13 +28,13 @@ const QUICK_LINK_PROJECT_IDS = [
   "listening-to-users",
 ];
 
-function getQuickLinkProjects(): Project[] {
-  const active = projects.filter((project) => !project.archived);
+function getQuickLinkProjects(): SearchableProject[] {
+  const active = searchableProjects.filter((project) => !project.archived);
   const featured = active
     .filter((project) => project.featured)
     .sort((a, b) => (a.featuredOrder ?? 0) - (b.featuredOrder ?? 0));
 
-  const chosen: Project[] = [];
+  const chosen: SearchableProject[] = [];
   const seen = new Set<string>();
 
   for (const project of featured) {
@@ -62,10 +64,14 @@ function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
   );
 }
 
-export function CommandPalette() {
+type CommandPaletteProps = {
+  initialTrigger?: InitialPaletteTrigger;
+};
+
+export function CommandPalette({ initialTrigger = null }: CommandPaletteProps) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isPinned, setIsPinned] = useState(false);
+  const [isOpen, setIsOpen] = useState(initialTrigger !== null);
+  const [isPinned, setIsPinned] = useState(initialTrigger === "pin");
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -73,12 +79,12 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
-  const isOpenRef = useRef(false);
-  const pinnedRef = useRef(false);
+  const isOpenRef = useRef(initialTrigger !== null);
+  const pinnedRef = useRef(initialTrigger === "pin");
   const queryRef = useRef("");
 
   const results = useMemo(() => searchProjects(query), [query]);
-  const allTags = useMemo(() => getAllProjectTags(), []);
+  const allTags = useMemo(() => getAllSearchableProjectTags(), []);
   const quickLinkProjects = useMemo(() => getQuickLinkProjects(), []);
   const trimmedQuery = query.trim();
   const activeOptionId =
@@ -91,6 +97,15 @@ export function CommandPalette() {
     setIsPinned(false);
     setIsOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (initialTrigger === "pin") {
+      if (document.activeElement instanceof HTMLElement) {
+        previouslyFocusedRef.current = document.activeElement;
+      }
+      requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    }
+  }, [initialTrigger]);
 
   useEffect(() => {
     queryRef.current = query;
@@ -145,7 +160,7 @@ export function CommandPalette() {
   }, [isOpen, trimmedQuery, selectedIndex]);
 
   const navigateToProject = useCallback(
-    (project: Project) => {
+    (project: SearchableProject) => {
       const href = project.url ?? `/projects/${project.id}`;
       closePalette();
       if (project.url?.startsWith("http")) {
@@ -327,75 +342,83 @@ export function CommandPalette() {
             {liveAnnouncement}
           </div>
 
-          <div className="command-palette-results">
-            {!trimmedQuery && allTags.length > 0 && (
-              <div className="command-palette-tags">
-                <div
-                  className="command-palette-tags-track"
-                  role="region"
-                  aria-label="Project values"
-                >
-                  {allTags.map((tag) => (
-                    <Link
-                      key={tag.slug}
-                      href={`/tags/${tag.slug}`}
-                      onClick={closePalette}
-                      className="client-chip client-chip-link command-palette-tag-chip"
-                      style={getPhraseChipStyle(tag.name, tag.color)}
-                    >
-                      <span>{formatTagTitle(tag.name)}</span>
-                      <span className="command-palette-tag-count">{tag.count}</span>
-                    </Link>
-                  ))}
+          {isOpen && (
+            <div className="command-palette-results">
+              {!trimmedQuery && allTags.length > 0 && (
+                <div className="command-palette-tags">
+                  <div
+                    className="command-palette-tags-track"
+                    role="region"
+                    aria-label="Project values"
+                  >
+                    {allTags.map((tag) => (
+                      <Link
+                        key={tag.slug}
+                        href={`/tags/${tag.slug}`}
+                        prefetch={false}
+                        onMouseEnter={() => router.prefetch(`/tags/${tag.slug}`)}
+                        onFocus={() => router.prefetch(`/tags/${tag.slug}`)}
+                        onClick={closePalette}
+                        className="client-chip client-chip-link command-palette-tag-chip"
+                        style={getPhraseChipStyle(tag.name, tag.color)}
+                      >
+                        <span>{formatTagTitleClient(tag.name)}</span>
+                        <span className="command-palette-tag-count">{tag.count}</span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
-
-            <div className={trimmedQuery ? "command-palette-suggested-searches" : "command-palette-quick-links"}>
-              <p>{trimmedQuery ? "Projects" : "Quick Links"}</p>
-              {!trimmedQuery ? (
-                <>
-                  {quickLinkProjects.map((project) => (
-                    <Link
-                      key={project.id}
-                      href={`/projects/${project.id}`}
-                      onClick={closePalette}
-                    >
-                      <ArrowRightIcon size="0.9rem" className="inline-symbol" />
-                      <span>{project.name}</span>
-                    </Link>
-                  ))}
-                </>
-              ) : results.length > 0 ? (
-                <ul id="command-palette-listbox" role="listbox" aria-label="Search results">
-                  {results.map((project, index) => (
-                    <li
-                      key={project.id}
-                      id={`command-palette-option-${project.id}`}
-                      ref={(el) => {
-                        optionRefs.current[index] = el;
-                      }}
-                      role="option"
-                      aria-selected={index === selectedIndex}
-                      className={`command-palette-result ${index === selectedIndex ? "selected" : ""}`}
-                      onClick={() => navigateToProject(project)}
-                      onMouseEnter={() => setSelectedIndex(index)}
-                    >
-                      <span className="command-palette-result-main">
-                        <span className="command-palette-result-icon" aria-hidden="true">
-                          {project.emoji ? project.emoji : <MagnifyingGlassIcon size="0.95rem" />}
-                        </span>
-                        <span>{project.name}</span>
-                      </span>
-                      <span className="command-palette-result-meta">{project.type}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="command-palette-no-results">No projects found</div>
               )}
+
+              <div className={trimmedQuery ? "command-palette-suggested-searches" : "command-palette-quick-links"}>
+                <p>{trimmedQuery ? "Projects" : "Quick Links"}</p>
+                {!trimmedQuery ? (
+                  <>
+                    {quickLinkProjects.map((project) => (
+                      <Link
+                        key={project.id}
+                        href={`/projects/${project.id}`}
+                        prefetch={false}
+                        onMouseEnter={() => router.prefetch(`/projects/${project.id}`)}
+                        onFocus={() => router.prefetch(`/projects/${project.id}`)}
+                        onClick={closePalette}
+                      >
+                        <ArrowRightIcon size="0.9rem" className="inline-symbol" />
+                        <span>{project.name}</span>
+                      </Link>
+                    ))}
+                  </>
+                ) : results.length > 0 ? (
+                  <ul id="command-palette-listbox" role="listbox" aria-label="Search results">
+                    {results.map((project, index) => (
+                      <li
+                        key={project.id}
+                        id={`command-palette-option-${project.id}`}
+                        ref={(el) => {
+                          optionRefs.current[index] = el;
+                        }}
+                        role="option"
+                        aria-selected={index === selectedIndex}
+                        className={`command-palette-result ${index === selectedIndex ? "selected" : ""}`}
+                        onClick={() => navigateToProject(project)}
+                        onMouseEnter={() => setSelectedIndex(index)}
+                      >
+                        <span className="command-palette-result-main">
+                          <span className="command-palette-result-icon" aria-hidden="true">
+                            {project.emoji ? project.emoji : <MagnifyingGlassIcon size="0.95rem" />}
+                          </span>
+                          <span>{project.name}</span>
+                        </span>
+                        <span className="command-palette-result-meta">{project.type}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="command-palette-no-results">No projects found</div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </>

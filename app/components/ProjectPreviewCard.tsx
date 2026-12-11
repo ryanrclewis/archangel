@@ -1,10 +1,8 @@
-"use client";
-
 import Link from "next/link";
 import type { Project } from "@/app/data/projects";
 
 type Props = {
-  project: Project;
+  project: Pick<Project, "id" | "name">;
   children: React.ReactNode;
   /** Extra class names forwarded to the trigger wrapper */
   className?: string;
@@ -19,6 +17,7 @@ export function ProjectPreviewCard({ project, children, className, style, ...res
     <div className={className} style={style} {...rest}>
       <Link
         href={`/projects/${project.id}`}
+        prefetch={false}
         className="card-stretched-link"
         aria-label={project.name}
       />

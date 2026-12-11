@@ -1,13 +1,13 @@
-import { projects, type Project } from "@/app/data/projects";
+import { searchableProjects, type SearchableProject } from "@/app/data/projects-client";
 
-export function searchProjects(query: string): Project[] {
+export function searchProjects(query: string): SearchableProject[] {
   if (!query.trim()) {
-    return projects;
+    return searchableProjects;
   }
 
   const lowerQuery = query.toLowerCase();
 
-  return projects.filter((project) => {
+  return searchableProjects.filter((project) => {
     // Search in name
     if (project.name.toLowerCase().includes(lowerQuery)) return true;
 

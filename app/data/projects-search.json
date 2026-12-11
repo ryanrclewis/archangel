@@ -1,0 +1,1041 @@
+[
+  {
+    "id": "saintstombs",
+    "section": "bespoke",
+    "name": "SaintsTombs",
+    "emoji": "🪦",
+    "type": "Web Application",
+    "status": "LIVE",
+    "tagline": "A digital pilgrimage gazetteer mapping 14,290 saints across 138 countries.",
+    "description": "An open-access digital pilgrimage gazetteer and hagiographical index mapping 14,290 holy figures across 5,824 shrines and 138 countries. I rebuilt the site as a zero-database, edge-cached React 19 and TypeScript app with a custom Git-backed Structured Markdown CMS on Cloudflare Pages Workers, bringing client-side search down to 0.62 ms.",
+    "url": "https://saintstombs.com",
+    "clients": [
+      {
+        "name": "BKO",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "faith"
+      },
+      {
+        "text": "hope"
+      },
+      {
+        "text": "evangelization"
+      }
+    ]
+  },
+  {
+    "id": "heirloom",
+    "hidden": false,
+    "section": "bespoke",
+    "name": "Heirloom",
+    "emoji": "🕰️",
+    "type": "Apple Multiplatform App",
+    "status": "IN PROGRESS",
+    "tagline": "A digital keepsake for your family's history.",
+    "description": "A local-first native multiplatform app (iOS 17, iPadOS 17, macOS 14, visionOS 1) for documenting people, typed kinship relationships, and family archives without recurring server costs or vendor lock-in. Migrated from a Next.js and Supabase web prototype to SwiftUI, SwiftData, private CloudKit storage, and a zero-dependency 120Hz spatial canvas engine.",
+    "clients": [
+      {
+        "name": "Self-directed",
+        "tone": "muted"
+      }
+    ],
+    "values": [
+      {
+        "text": "the human heart"
+      },
+      {
+        "text": "our posterity"
+      },
+      {
+        "text": "hope"
+      }
+    ]
+  },
+  {
+    "id": "pantrie",
+    "section": "bespoke",
+    "name": "Pantrie",
+    "emoji": "🥫",
+    "type": "Docker / CLI Tool",
+    "status": "LIVE",
+    "tagline": "A Docker utility for tracking pantry inventory and expiration dates.",
+    "description": "A self-hosted pantry inventory and expiration tracker built with Node.js 20, Express, PostgreSQL 16, Redis 7, React 18, Docker Compose, and Caddy 2. It pairs mobile PWA barcode scanning and daily Web Push or SMTP alerts with CLI admin scripts and a native SwiftUI and SwiftData iOS companion.",
+    "url": "https://github.com/ryanrclewis/pantrie",
+    "clients": [
+      {
+        "name": "JEL",
+        "tone": "muted"
+      }
+    ],
+    "values": [
+      {
+        "text": "prosperity"
+      }
+    ]
+  },
+  {
+    "id": "gm",
+    "section": "industry",
+    "name": "General Motors",
+    "emoji": "🚗",
+    "type": "Experience Architecture",
+    "status": "COMPLETED",
+    "tagline": "Human-centered UX for AI-powered features built around safety and user trust.",
+    "description": "I designed human-centered experiences for AI-powered features where the goal was pairing new technical capabilities with clear, approachable interfaces that put safety and user trust first. Working closely with engineering, product, and data science teammates, I dug into user analytics and behavioral data to spot UX gaps, introduce clearer interaction patterns, and iterate on designs that ended up increasing feature adoption by 40%. Alongside the product work, I helped standardize how our team handed designs off to engineering, cutting design-to-development handoff time by 34%.",
+    "url": "https://www.gm.com/",
+    "clients": [
+      {
+        "name": "General Motors",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "prosperity"
+      }
+    ]
+  },
+  {
+    "id": "nsfm",
+    "section": "industry",
+    "name": "National Sci-Fi Museum",
+    "emoji": "🚀",
+    "type": "iOS Application",
+    "status": "COMPLETED",
+    "tagline": "An accessible, persona-driven iOS companion for the National Sci-Fi Museum.",
+    "description": "I started by thinking through the different kinds of people who would actually pick up a museum app. For dedicated sci-fi fans like Dan, Harry, and Tay, this could become a favorite companion, so it needed to feel genuinely tailored to their interests. For visitors who are less into sci-fi, like Lori, the app had to feel welcoming and straightforward, without jarring flows or unfamiliar controls. To give the interface its own character without hurting readability, I chose Avenir Next for its subtle futuristic vibe instead of the more neutral SF Pro or a serif like New York, which felt too stuffy for the subject. I considered heavier sci-fi display fonts like Orbitron too, but ended up ruling them out so the text stayed legible for a wide range of visitors. I went with purple as the primary theme color to stand apart from the usual blues, reds, yellows, and greens, giving the app a recognizable look that ties into the mystery and sense of the unknown at the heart of the genre. Across the interface, I leaned on native Apple components for accessibility and familiarity, especially for guests who might only open the app during a single visit. Those tried-and-true controls keep usability from getting in the way of enjoying the exhibits. Working through Lori's persona and her son Daniel's needs also led me to add clear accessibility icons (and if I couldn't assume the museum itself already covered every on-site need, I would have surfaced even more accessibility detail in the map and activity views). Alongside following iOS best practices for color contrast and type legibility, I wanted the app to feel inclusive and personal: user profiles and a community chat help visitors feel connected to the museum, and Tay's persona inspired media-type icons on exhibits so people can quickly spot the content they care about most.",
+    "url": "https://www.figma.com/proto/GdY0LPiZM0vdwgDAXdW5r6/National-Sci-Fi-Museum?node-id=1-854&starting-point-node-id=1%3A854&t=S4vZQfH4qJKE4kb5-1",
+    "clients": [
+      {
+        "name": "National Sci-Fi Museum",
+        "tone": "purple"
+      },
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "hope"
+      }
+    ]
+  },
+  {
+    "id": "lwt",
+    "section": "industry",
+    "name": "Long Walk Technologies",
+    "emoji": "🧭",
+    "type": "Web Development",
+    "status": "COMPLETED",
+    "tagline": "Website strategy, design, and engineering for Long Walk Technologies.",
+    "description": "I worked with Long Walk Technologies on their website, covering creative direction, brand implementation, technical consulting, and web application development.",
+    "url": "https://www.lwt.com",
+    "clients": [
+      {
+        "name": "Long Walk Technologies",
+        "tone": "red"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "peace on Earth"
+      }
+    ]
+  },
+  {
+    "id": "stellantis",
+    "section": "industry",
+    "name": "Stellantis",
+    "emoji": "🏎️",
+    "type": "Experience Architecture",
+    "status": "COMPLETED",
+    "tagline": "Experience architecture and agile UX across web and mobile on a global team.",
+    "description": "I led agile design sprints for a global team, using user feedback and legacy NPS data to prioritize what we built next and helping raise end-user scores by 15 points. Along the way, I designed and tested new interaction patterns for emerging technology features, bringing usability testing findings directly into product roadmap decisions. I owned the design process from early research through prototyping and final implementation so the web and mobile experiences felt consistent, and I partnered closely with engineers across regions to set up reliable design-to-development workflows that kept build quality high.",
+    "url": "https://www.stellantis.com/en",
+    "clients": [
+      {
+        "name": "Stellantis",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "prosperity"
+      }
+    ]
+  },
+  {
+    "id": "coetic",
+    "section": "industry",
+    "name": "CoeticHR",
+    "emoji": "🧩",
+    "type": "Web Redesign",
+    "status": "COMPLETED",
+    "tagline": "Website 4.0 redesign and information architecture refresh for CoeticHR.",
+    "description": "Working alongside product and design teammates, I helped redesign CoeticHR's Website 4.0, rethinking the site's information architecture so visitors could navigate more easily and get a clearer picture of CoeticHR's offerings.",
+    "url": "https://web.archive.org/web/20210125165527/https://coetichr.com/",
+    "clients": [
+      {
+        "name": "CoeticHR",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "labor"
+      },
+      {
+        "text": "fraternity"
+      }
+    ]
+  },
+  {
+    "id": "people-science",
+    "section": "industry",
+    "name": "People Science",
+    "emoji": "🔬",
+    "type": "Web Experience",
+    "status": "COMPLETED",
+    "tagline": "A companion web experience built around CoeticHR's people science content.",
+    "description": "I collaborated with cross-functional teammates on a companion web experience for CoeticHR focused on their people science writing and resources, organizing the information architecture so readers could explore the material naturally and see how it connected to Coetic's products.",
+    "url": "https://coetichr.com/people-science",
+    "clients": [
+      {
+        "name": "CoeticHR",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "labor"
+      },
+      {
+        "text": "fraternity"
+      }
+    ]
+  },
+  {
+    "id": "effective-ministry-360",
+    "section": "industry",
+    "name": "Effective Ministry 360",
+    "emoji": "🕊️",
+    "type": "Product Experience",
+    "status": "COMPLETED",
+    "tagline": "Product and UX strategy for everyday ministry operations.",
+    "description": "I worked with cross-functional teammates on product and UX strategy for Effective Ministry 360, mapping out information flows and core user journeys to make day-to-day ministry operations easier to manage.",
+    "url": "https://effectiveministry360.coetichr.com/",
+    "clients": [
+      {
+        "name": "CoeticHR",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "labor"
+      },
+      {
+        "text": "fraternity"
+      },
+      {
+        "text": "faith"
+      },
+      {
+        "text": "evangelization"
+      }
+    ]
+  },
+  {
+    "id": "woether",
+    "section": "industry",
+    "name": "Woether",
+    "emoji": "🗂️",
+    "type": "Web Application",
+    "status": "COMPLETED",
+    "tagline": "A project management web app grounded in organizational psychology.",
+    "description": "A project management web application built around organizational psychology principles, combining team workflow management with custom reporting to support healthier, more effective ways of working.",
+    "clients": [
+      {
+        "name": "CoeticHR",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "labor"
+      },
+      {
+        "text": "fraternity"
+      }
+    ]
+  },
+  {
+    "id": "listening-to-users",
+    "section": "research",
+    "name": "Listening to Our Users",
+    "emoji": "🎧",
+    "type": "User Research",
+    "status": "COMPLETED",
+    "tagline": "UX research exploring how music listening habits relate to mood.",
+    "description": "A graduate user research study looking at how people's everyday music listening habits connect to their self-reported mood.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "the human heart"
+      }
+    ]
+  },
+  {
+    "id": "healthy-habits",
+    "section": "research",
+    "name": "Healthy Habits",
+    "emoji": "🌱",
+    "type": "User Research",
+    "status": "COMPLETED",
+    "tagline": "Evidence-based UX research on mental health, motivation, and habit tracking.",
+    "description": "A graduate user research project exploring the relationship between mental health, personal motivation, and habit tracking, with the goal of shaping an evidence-based habit tracking app.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "the human heart"
+      }
+    ]
+  },
+  {
+    "id": "style-co",
+    "section": "research",
+    "name": "Style Co",
+    "emoji": "🪞",
+    "type": "User Research",
+    "status": "COMPLETED",
+    "tagline": "UX research on how people feel trying on clothes, informing an AR app.",
+    "description": "A graduate user research study exploring the emotional side of trying on clothing, using those findings to ground the design of an evidence-based AR app.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "the human heart"
+      }
+    ]
+  },
+  {
+    "id": "finer-dining",
+    "section": "research",
+    "name": "Finer Dining",
+    "emoji": "🍽️",
+    "type": "UX / Product Design",
+    "status": "COMPLETED",
+    "tagline": "Value-centered UX design and prototyping for better dining discovery.",
+    "description": "A value-centered UX design and prototyping project aimed at making restaurant discovery more helpful, backed by user research and designed to fit naturally with Apple Maps.",
+    "url": "https://www.figma.com/file/eUZ07Ey7U74UHdyJOMAa7RAR/Finer-Dining",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      }
+    ]
+  },
+  {
+    "id": "bento-box",
+    "section": "research",
+    "name": "Bento Box",
+    "emoji": "🍱",
+    "type": "Web Redesign",
+    "status": "COMPLETED",
+    "tagline": "Research-backed UX redesign of Michigan State University's Library Search.",
+    "description": "I partnered with a UX team to redesign Michigan State University's Library Search experience. We ran user research and usability testing to ground our design decisions, then presented our process and redesigned concepts directly to the client and MSU library staff.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      }
+    ]
+  },
+  {
+    "id": "dsl",
+    "section": "research",
+    "name": "Digital Scholarship Lab",
+    "emoji": "🖥️",
+    "type": "Web Redesign",
+    "status": "COMPLETED",
+    "tagline": "User research and redesign for MSU's Digital Scholarship Lab website.",
+    "description": "A user research and website redesign project for Michigan State University's Digital Scholarship Lab, using research findings to propose clearer navigation, visual design, and accessibility improvements.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      }
+    ]
+  },
+  {
+    "id": "h2home",
+    "section": "research",
+    "name": "H2home",
+    "emoji": "💧",
+    "type": "Product Design",
+    "status": "COMPLETED",
+    "tagline": "Sustainable product design centered on household water conservation.",
+    "description": "A product design project focused on household water conservation, pairing environmental impact analysis with early prototyping grounded in sustainable design principles.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "soundwriting",
+    "section": "research",
+    "name": "Soundwriting",
+    "emoji": "🔊",
+    "type": "Interface Design",
+    "status": "COMPLETED",
+    "tagline": "An experimental audio interface for publishing and navigating scholarly sound.",
+    "description": "An experimental interface design for publishing, navigating, and interacting with scholarly audio, built with accessibility and cross-platform usability in mind.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "all-aboard",
+    "section": "research",
+    "name": "All Aboard",
+    "emoji": "🚂",
+    "type": "Game Prototype",
+    "status": "COMPLETED",
+    "tagline": "A participatory design game teaching visual accessibility awareness.",
+    "description": "A participatory design game prototype created in partnership with Michigan State University, Stanford University, and Teach Access to teach accessibility awareness, starting with a focus on visual disabilities.",
+    "url": "https://www.figma.com/file/WZDUSUHeqSbW7HArjMvHe97k/All-Aboard",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      },
+      {
+        "name": "Stanford University",
+        "tone": "red"
+      },
+      {
+        "name": "Teach Access",
+        "tone": "muted"
+      }
+    ],
+    "values": [
+      {
+        "text": "dignity"
+      },
+      {
+        "text": "reason"
+      }
+    ]
+  },
+  {
+    "id": "coetic-3",
+    "section": "industry",
+    "name": "Coetic Website 3.0",
+    "emoji": "🧱",
+    "type": "Web Redesign",
+    "status": "COMPLETED",
+    "tagline": "An earlier website redesign and navigation refresh for CoeticHR.",
+    "description": "An earlier redesign of the CoeticHR website completed during a fast collaborative sprint, focused on restructuring content and navigation while tightening up brand and UI consistency.",
+    "clients": [
+      {
+        "name": "CoeticHR",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "capital"
+      },
+      {
+        "text": "fraternity"
+      }
+    ]
+  },
+  {
+    "id": "michigan-avenue-2030",
+    "section": "research",
+    "name": "Michigan Avenue 2030",
+    "emoji": "🏙️",
+    "type": "Human-Centered Research",
+    "status": "COMPLETED",
+    "tagline": "Human-centered urban research for proposed Michigan Avenue corridor developments.",
+    "description": "A collaborative human-centered research project with Michigan State University and the Michigan Avenue Corridor Improvement Authority, bringing community perspectives into early planning for proposed Michigan Avenue corridor developments.",
+    "clients": [
+      {
+        "name": "Michigan Avenue Corridor Improvement Authority",
+        "tone": "blue"
+      },
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "fraternity"
+      },
+      {
+        "text": "dignity"
+      },
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "global-payment-network",
+    "section": "research",
+    "name": "Global Payment Network",
+    "emoji": "💳",
+    "type": "Research Project",
+    "status": "COMPLETED",
+    "tagline": "Technical and UX research into online payments and their underlying stack.",
+    "description": "A research project digging into how online payments actually work, mapping both the user experience and the underlying technology stack that powers them.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "labor"
+      },
+      {
+        "text": "fraternity"
+      },
+      {
+        "text": "subsidiarity"
+      },
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "freedom-of-speech-msu",
+    "section": "research",
+    "name": "Freedom of Speech at MSU",
+    "emoji": "🗣️",
+    "type": "Research Project",
+    "status": "COMPLETED",
+    "tagline": "Academic research examining debate and free expression in higher education.",
+    "description": "An undergraduate research project looking at why open debate and discussion matter in civic life, and how that ideal has faced growing pressure from individuals and groups inside and around academic institutions.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "fraternity"
+      },
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "jane-the-brain",
+    "section": "research",
+    "name": "Jane The Brain",
+    "emoji": "🧠",
+    "type": "Campaign Design",
+    "status": "COMPLETED",
+    "tagline": "A mental health awareness campaign connecting MSU students to campus resources.",
+    "description": "A mental health awareness campaign designed to help Michigan State University students learn about and find the support resources available to them on campus.",
+    "url": "https://www.figma.com/file/L5vtCesfaLYyz8LVorePmjQx/Jane-the-Brain-Presents-Mental-Health-Awareness",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      },
+      {
+        "text": "the human heart"
+      }
+    ]
+  },
+  {
+    "id": "allo-redesign",
+    "section": "research",
+    "name": "Allo Redesign",
+    "emoji": "💬",
+    "type": "UX Concept",
+    "status": "COMPLETED",
+    "tagline": "A UX concept exploring Material Design through a Google Allo redesign.",
+    "description": "A UX concept exploring where Google's Material Design language was heading through a redesign of Google Allo, put together before the messaging app was sunset.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      }
+    ]
+  },
+  {
+    "id": "google-assistant-accessibility",
+    "section": "industry",
+    "name": "Google Assistant Redesign for the Blind",
+    "emoji": "🦯",
+    "type": "UX Concept",
+    "status": "COMPLETED",
+    "tagline": "Accessible UX redesign of Google Assistant for blind and low-vision users.",
+    "description": "An accessibility-focused redesign of the Google Assistant interface for blind and low-vision users. The work covered user research, accessibility best practices, wireframes, prototypes, mockups, and user testing, wrapped up in a final presentation of our recommendations.",
+    "clients": [
+      {
+        "name": "Michigan State University",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "reason"
+      }
+    ]
+  },
+  {
+    "id": "fiop-modernization",
+    "section": "government",
+    "name": "Food Inspections Online Postings",
+    "emoji": "🛒",
+    "type": "Government Modernization",
+    "status": "LIVE",
+    "tagline": "WCAG 2.1 AA modernization of Michigan's public food inspection portal.",
+    "description": "MiSAFE is the Michigan Department of Agriculture and Rural Development's public portal for food establishment inspection reports, covering grocery stores, food processors, food warehouses, and convenience stores across the state. Residents can search reports going back to April 2022 by establishment name, address, or city. I rebuilt the site to meet WCAG 2.1 AA accessibility standards ahead of federal enforcement deadlines and brought the interface in line with Michigan's One State, One Brand design standards so it feels right at home alongside the rest of Michigan.gov.",
+    "clients": [
+      {
+        "name": "Michigan Department of Agriculture, and Rural Development",
+        "tone": "muted"
+      }
+    ],
+    "values": [
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "wrrs-modernization",
+    "section": "government",
+    "name": "Well Record Retrieval System",
+    "emoji": "🚰",
+    "type": "Government Modernization",
+    "status": "LIVE",
+    "tagline": "Accessible public retrieval interface for over one million Michigan well records.",
+    "description": "The Well Record Retrieval System gives the public access to more than a million water well, pump, and abandoned well plugging records filed electronically through Wellogic since 2000. That same data also feeds into other public tools across the state, including Michigan's Water Well Viewer, Drinking Water GIS, and the Water Withdrawal Assessment Tool. I rebuilt the public lookup interface to meet WCAG 2.1 AA accessibility standards ahead of federal deadlines and aligned it with Michigan's One State, One Brand design guidelines so the experience stays consistent across Michigan.gov.",
+    "clients": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "opcert-modernization",
+    "section": "government",
+    "name": "Operator Training and Certification Information System (OTCIS / OpCert)",
+    "emoji": "🏅",
+    "type": "Government Modernization",
+    "status": "IN PROGRESS",
+    "tagline": "Modernizing Michigan's drinking water operator lookup and certification platform.",
+    "description": "OTCIS is EGLE's public portal for Michigan's drinking water operator certification program, covering nearly 5,000 certified operators who look after water supplies across the state. Residents and operators can search for certified personnel, look up records by Water Supply Serial Number (WSSN), and browse Advisory Board-approved continuing education courses. Behind the scenes, EGLE's Operator Training and Certification Unit relies on the same data to handle over 1,000 renewals a year and run biannual exams across four license classifications. This ongoing modernization is rebuilding the platform on current technology so it meets WCAG 2.1 AA accessibility standards and fits cleanly with Michigan's One State, One Brand design guidelines.",
+    "clients": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "our common home"
+      },
+      {
+        "text": "labor"
+      }
+    ]
+  },
+  {
+    "id": "burn-permits-modernization",
+    "section": "government",
+    "name": "Burn Permits",
+    "emoji": "🔥",
+    "type": "Government Modernization",
+    "status": "LIVE",
+    "tagline": "Mobile-friendly, WCAG-compliant rebuild of Michigan's daily open-burning lookup.",
+    "description": "Michigan's Burn Permits site lets residents check whether open burning is allowed in their county and township on a given day before burning yard waste or debris. When the DNR rolled out the updated site in April 2026, it replaced an aging clickable map with straightforward county and township dropdowns, added a mobile-friendly \"Can I burn today?\" check, and made the differing rules for the northern and southern Lower Peninsula much clearer. I rebuilt the interface to meet WCAG 2.1 AA accessibility requirements and bring it in line with Michigan's One State, One Brand standards.",
+    "clients": [
+      {
+        "name": "Michigan Department of Natural Resources",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "icdb-modernization",
+    "section": "government",
+    "name": "Intentional Conversation Database (ICDB)",
+    "emoji": "🤝",
+    "type": "Government Modernization",
+    "status": "IN PROGRESS",
+    "tagline": "Modernizing MDARD's internal platform for structured employee performance reviews.",
+    "description": "The Intentional Conversation Database is MDARD's internal HR tool for keeping track of performance conversations between supervisors and staff, including regular check-ins, goal reviews, policy discussions, and pay-period documentation. Over time, the legacy system's older infrastructure became harder and more expensive to maintain. This modernization rebuilds the tool on a steadier, lower-cost foundation while updating the interface to meet state UX and accessibility standards and smoothing out the day-to-day workflows supervisors use across the review cycle.",
+    "clients": [
+      {
+        "name": "Michigan Department of Agriculture and Rural Development",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "labor"
+      },
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "fish-modernization",
+    "section": "government",
+    "name": "Fisheries Information System Hub (FISH)",
+    "emoji": "🐟",
+    "type": "Government Modernization",
+    "status": "IN PROGRESS",
+    "tagline": "Modernizing electronic commercial fisheries reporting for the Michigan DNR.",
+    "description": "The Fisheries Information System Hub is the Michigan DNR's central system for commercial fisheries data, covering electronic reporting, harvest verification, and record management across the state's commercial, charter, and wholesale fishing sectors. As the DNR shifts away from paper forms toward electronic reporting to keep data accurate and timely, I supported modernization work focused on making those reporting workflows easier to use for both DNR staff and the fisheries operators who depend on the system to stay in compliance.",
+    "clients": [
+      {
+        "name": "Michigan Department of Natural Resources",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "wwat-modernization",
+    "section": "government",
+    "name": "Water Withdrawal Assessment Tool (WWAT)",
+    "emoji": "🌊",
+    "type": "Government Modernization",
+    "status": "LIVE",
+    "tagline": "Modernizing Michigan's Great Lakes Compact water withdrawal assessment platform.",
+    "description": "The Water Withdrawal Assessment Tool sits at the center of Michigan's Water Withdrawal Assessment Process, helping the state uphold its Great Lakes Compact commitments and review large-quantity water withdrawals before they are installed. In September 2025, EGLE launched an updated release featuring MiLogin sign-in, clearer visibility into watershed allocation data, support for site-specific hydrogeological parameters like transmissivity and storativity, and direct access to the same assessment tools EGLE staff use. I delivered the initial modernization of the tool after it moved over from Michigan State University, keeping an essential public system running reliably while improving its usability.",
+    "clients": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "mif-modernization",
+    "section": "government",
+    "name": "Michigan Forest Inventory (MiFI)",
+    "emoji": "🌲",
+    "type": "Government Modernization",
+    "status": "IN PROGRESS",
+    "tagline": "Sustaining Michigan DNR's mobile-enabled platform for state forest management.",
+    "description": "MiFI is the Michigan DNR's web platform for caring for the state forest, tracking every forested acre, planning forest treatments, and managing commercial timber sales. First launched in 2015 after a NASCIO award-winning shift away from paper records, the system lets foresters handle field work on mobile devices and log detailed data for every acre, helping staff cover 30% more ground per visit and finish timber sale forecasts two months earlier. I contributed ongoing platform work to keep those core tools dependable and extend them for the DNR's Forest Resources Division.",
+    "clients": [
+      {
+        "name": "Michigan Department of Natural Resources",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "our common home"
+      }
+    ]
+  },
+  {
+    "id": "miehdwis",
+    "section": "government",
+    "name": "MiEHDWIS",
+    "emoji": "📋",
+    "type": "Government Modernization",
+    "status": "IN PROGRESS",
+    "tagline": "Unified permitting and compliance portal for Michigan environmental health.",
+    "description": "MiEHDWIS is a multi-year effort to bring EGLE's Drinking Water and Environmental Health Division permitting, licensing, and compliance systems together under one roof. Public water supplies, campgrounds, public swimming pools, and septage handlers use it as their main workspace for submitting monitoring results, reports, and permit or license applications directly to EGLE, while making it easier for EGLE and local health department staff to stay in sync. I worked on platform improvements supporting both those day-to-day submission workflows and the DWEHD teams overseeing the programs.",
+    "clients": [
+      {
+        "name": "Michigan Department of Environment, Great Lakes, and Energy",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "dignity"
+      },
+      {
+        "text": "our posterity"
+      }
+    ]
+  },
+  {
+    "id": "digital-standards",
+    "section": "government",
+    "name": "Digital Standards",
+    "emoji": "⚖️",
+    "type": "Design Governance",
+    "status": "LIVE",
+    "tagline": "Statewide WCAG 2.1 AA accessibility and digital standards for Michigan.gov.",
+    "description": "The State of Michigan's Digital Standards for Websites and Applications set the baseline every state department and agency has to meet, covering in-house websites and web apps, custom mobile apps, and vendor-built software alike. Version 2.0 adopted WCAG 2.1 Level AA as the statewide accessibility bar ahead of federal enforcement deadlines. Managed by the Department of Technology, Management and Budget as part of One State, One Brand, the standards help make sure Michigan's 38 million monthly website visitors get clear, dependable interactions no matter which agency they visit. I contributed experience design and implementation work that both informed and put these standards into practice.",
+    "url": "https://www.michigan.gov/som/digitalstandards",
+    "clients": [
+      {
+        "name": "State of Michigan",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "digital-guidelines",
+    "section": "government",
+    "name": "Digital Guidelines",
+    "emoji": "🎨",
+    "type": "Design System",
+    "status": "LIVE",
+    "tagline": "Michigan's official WCAG-compliant design system, Figma kit, and component library.",
+    "description": "Michigan's Digital Guidelines is the state's official design system, serving as a shared visual and interaction reference for public-facing applications. It pairs WCAG 2.1 AA-compliant UI components with a Figma kit for prototyping and a prebuilt component library so teams don't have to reinvent accessible patterns from scratch. Sitting as the practical layer beneath the Digital Standards, it gives agency teams the colors, typography, and interaction models they need to build consistent, accessible Michigan.gov sites. I contributed design and implementation work built on these guidelines across several agency modernization projects.",
+    "clients": [
+      {
+        "name": "State of Michigan",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "one-state-one-brand",
+    "section": "government",
+    "name": "One State, One Brand",
+    "emoji": "🧤",
+    "type": "Design System",
+    "status": "LIVE",
+    "tagline": "Michigan's statewide initiative unifying experience, branding, and accessibility.",
+    "description": "One State, One Brand is Michigan DTMB's statewide effort to bring consistent branding, usability, and accessibility to every state website, application, and public communication, so residents, businesses, and visitors run into a familiar, trustworthy experience regardless of which agency they need. The effort spans human-centered design, replacing aging legacy systems, expanding MiLogin single sign-on, coordinating social media, and enforcing statewide accessibility standards. It has helped Michigan land in the top five states for digital government five years running, including fourth in the nation, and all of my state agency modernization work fits directly into that broader effort.",
+    "url": "https://www.nascio.org/wp-content/uploads/2023/08/MI_Digital-Services_Government-to-Citizen.pdf",
+    "clients": [
+      {
+        "name": "State of Michigan",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "dignity"
+      }
+    ]
+  },
+  {
+    "id": "fruitful",
+    "hidden": false,
+    "section": "bespoke",
+    "name": "Fruitful",
+    "emoji": "🍇",
+    "type": "iOS Application",
+    "status": "IN PROGRESS",
+    "tagline": "A local-first, values-driven Apple Health family and fertility companion.",
+    "description": "A local-first native iOS family health app uniting sympto-thermal Natural Family Planning, pregnancy symptom tracking, and longitudinal child development archiving on Apple HealthKit. Built with SwiftUI, @Observable stores, Swift Concurrency, and Swift Charts with zero cloud infrastructure and zero third-party dependencies.",
+    "clients": [
+      {
+        "name": "MJGZL",
+        "tone": "muted"
+      }
+    ],
+    "values": [
+      {
+        "text": "life"
+      },
+      {
+        "text": "our posterity"
+      },
+      {
+        "text": "the human heart"
+      }
+    ]
+  },
+  {
+    "id": "it-environments",
+    "hidden": false,
+    "section": "bespoke",
+    "name": "Business & School IT",
+    "emoji": "🖥️",
+    "type": "IT Infrastructure",
+    "status": "LIVE",
+    "tagline": "Technology that works the way your team and classrooms do.",
+    "description": "Thoughtfully designed IT environments for businesses, schools, nonprofits, and parishes across Michigan. From fast, reliable networks and zero-touch device setup to privacy-first security and backups, every piece is built to work together quietly so your people can focus on their work.",
+    "clients": [
+      {
+        "name": "Businesses & Schools",
+        "tone": "blue"
+      }
+    ],
+    "values": [
+      {
+        "text": "subsidiarity"
+      },
+      {
+        "text": "the general welfare"
+      },
+      {
+        "text": "prosperity"
+      }
+    ]
+  },
+  {
+    "id": "smart-home",
+    "hidden": false,
+    "section": "bespoke",
+    "name": "Smart Home Installation",
+    "emoji": "🏠",
+    "type": "Home Technology",
+    "status": "LIVE",
+    "tagline": "Custom smart home, security, and Starlink installations tailored to how you live.",
+    "description": "Hands-on smart home consulting and installation for homeowners across Michigan. I work closely with each household to design and install a setup that fits their needs, budget, and privacy preferences—covering smart home automation, security systems, and Starlink satellite internet.",
+    "clients": [
+      {
+        "name": "Michigan Homes",
+        "tone": "green"
+      }
+    ],
+    "values": [
+      {
+        "text": "domestic tranquility"
+      },
+      {
+        "text": "subsidiarity"
+      },
+      {
+        "text": "our common home"
+      }
+    ]
+  }
+]

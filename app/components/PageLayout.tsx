@@ -1,8 +1,15 @@
-"use client";
-
 import { ArrowUpRightIcon } from "@/app/components/SfSymbols";
 import { SiteHeader } from "@/app/components/SiteHeader";
+import type { NavProject } from "@/app/data/projects-client";
+import { getActiveProjects } from "@/app/data/projects";
 import siteConfig from "@/app/data/site-config.json";
+
+const navProjects: NavProject[] = getActiveProjects().map((project) => ({
+  id: project.id,
+  name: project.name,
+  emoji: project.emoji,
+  section: project.section,
+}));
 
 type PageLayoutProps = {
   children: React.ReactNode;
@@ -15,7 +22,7 @@ export function PageLayout({ children, hideFooter = false }: PageLayoutProps) {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader navProjects={navProjects} />
       <main id="main-content" className="site-main" tabIndex={-1}>
         {children}
       </main>

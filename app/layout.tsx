@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { CommandPalette } from "@/app/components/CommandPalette";
+import { CommandPaletteLoader } from "@/app/components/CommandPaletteLoader";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
 import siteConfig from "./data/site-config.json";
 
@@ -30,7 +30,6 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/icon.svg",
-    shortcut: "/icon.svg",
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
@@ -53,17 +52,24 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const backgroundImage = siteConfig.backgroundImage ?? "background.jpeg";
+  const backgroundImage = siteConfig.backgroundImage ?? "background-painting.webp";
   const bodyStyle = { "--bg-image": `url("/${backgroundImage}")` } as React.CSSProperties;
 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link
+          rel="preload"
+          href="/fonts/NewYorkMedium-Medium.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased" style={bodyStyle}>
         {children}
-        <CommandPalette />
+        <CommandPaletteLoader />
         <ThemeToggle />
       </body>
     </html>

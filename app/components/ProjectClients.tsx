@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { formatTagTitle, tagToSlug, type ProjectValue } from "@/app/data/projects";
+import type { ProjectValue } from "@/app/data/projects";
+import { formatTagTitle, tagToSlug } from "@/app/utils/tagText";
 import { getPhraseChipStyle } from "@/app/utils/phraseStyles";
 
 type ProjectClientsProps = {
@@ -25,6 +26,7 @@ export function ProjectClients({ values, className, ariaLabel = "Associated phra
             {slug ? (
               <Link
                 href={`/tags/${slug}`}
+                prefetch={false}
                 className="client-chip client-chip-link"
                 data-tone={tone}
                 style={style}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BreadcrumbNav } from "@/app/components/BreadcrumbNav";
-import { CategoryCarousel } from "@/app/components/CategoryCarousel";
+import { CategoryCarousel, type CarouselProject } from "@/app/components/CategoryCarousel";
 import { CvSection } from "@/app/components/CvSection";
 import { PageLayout } from "@/app/components/PageLayout";
 import {
@@ -59,9 +59,18 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
 
   if (!details) notFound();
 
-  const categoryProjects = projects.filter(
-    (project) => project.section === categorySlug && !project.archived,
-  );
+  const categoryProjects: CarouselProject[] = projects
+    .filter((project) => project.section === categorySlug && !project.archived)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      emoji: p.emoji,
+      type: p.type,
+      tagline: p.tagline,
+      description: p.description,
+      clients: p.clients,
+      values: p.values,
+    }));
 
   const bespokeCtaCards =
     categorySlug === "bespoke"

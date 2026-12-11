@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowUpRightIcon } from "./SfSymbols";
-import { MermaidDiagram } from "./MermaidDiagram";
+import { MermaidDiagramLazy } from "./MermaidDiagramLazy";
 
 function slugifyHeading(text: string): string {
   return text
@@ -268,7 +268,7 @@ function renderBlocks(markdown: string, keyPrefix = "blk"): React.ReactNode[] {
       if (i < lines.length) i++;
       const code = codeLines.join("\n");
       if (lang === "mermaid") {
-        blocks.push(<MermaidDiagram key={key} chart={code} />);
+        blocks.push(<MermaidDiagramLazy key={key} chart={code} />);
       } else {
         blocks.push(
           <pre key={key} className="case-study-code" data-lang={lang || undefined}>

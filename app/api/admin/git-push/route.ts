@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 const MANAGED_FILES = [
   "app/data/projects-data.json",
+  "app/data/projects-search.json",
   "app/data/value-colors.json",
   "app/data/typewriter-phrases.json",
   "app/data/site-config.json",

@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import {
   ChevronRightIcon,
@@ -10,7 +9,8 @@ import {
   MagnifyingGlassIcon,
   XmarkIcon,
 } from "@/app/components/SfSymbols";
-import { projects, type ProjectSection } from "@/app/data/projects";
+import type { NavProject } from "@/app/data/projects-client";
+import type { ProjectSection } from "@/app/data/projects";
 
 const navigationSections: Array<{ key: ProjectSection; label: string; emoji: string }> = [
   { key: "bespoke", label: "Bespoke", emoji: "🧵" },
@@ -43,8 +43,13 @@ function getIsApplePlatform(): boolean {
   return /(Mac|iPhone|iPad|iPod)/i.test(platform);
 }
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  navProjects: NavProject[];
+};
+
+export function SiteHeader({ navProjects }: SiteHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedDrawerSection, setExpandedDrawerSection] = useState<ProjectSection | null>(null);
   const [openSection, setOpenSection] = useState<ProjectSection | null>(null);
@@ -74,8 +79,9 @@ export function SiteHeader() {
       );
       setOpenSection(section);
       setDisplaySection(section);
+      router.prefetch(`/categories/${section}`);
     },
-    [clearCloseTimer],
+    [clearCloseTimer, router],
   );
 
   const closeMenu = useCallback(() => {
@@ -188,7 +194,7 @@ export function SiteHeader() {
 
   const isExpanded = Boolean(openSection || searchOpen);
   const activeSectionProjects = displaySection
-    ? projects.filter((project) => project.section === displaySection && !project.archived)
+    ? navProjects.filter((project) => project.section === displaySection)
     : [];
 
   const shortcutLabel = isApplePlatform ? "⌘K" : "Ctrl K";
@@ -211,8 +217,17 @@ export function SiteHeader() {
           scheduleClose();
         }}
       >
-        <Link className="site-mark" href="/" onClick={closeMenu}>
-          <Image src="/icon.svg" alt="" width={32} height={32} priority />
+        <Link
+          className="site-mark"
+          href="/"
+          prefetch={false}
+          onMouseEnter={() => {
+            if (pathname !== "/") router.prefetch("/");
+          }}
+          onClick={closeMenu}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.svg" alt="" width={32} height={32} decoding="async" />
           <span>Archangel Laboratories</span>
         </Link>
 
@@ -242,6 +257,8 @@ export function SiteHeader() {
               >
                 <Link
                   href={`/categories/${key}`}
+                  prefetch={false}
+                  onFocus={() => router.prefetch(`/categories/${key}`)}
                   aria-current={isCurrent ? "page" : undefined}
                   aria-expanded={openSection === key}
                   onClick={closeMenu}
@@ -298,6 +315,9 @@ export function SiteHeader() {
               {activeSectionProjects.map((project) => (
                 <Link
                   href={`/projects/${project.id}`}
+                  prefetch={false}
+                  onMouseEnter={() => router.prefetch(`/projects/${project.id}`)}
+                  onFocus={() => router.prefetch(`/projects/${project.id}`)}
                   key={project.id}
                   onClick={closeMenu}
                 >
@@ -324,81 +344,85 @@ export function SiteHeader() {
         inert={!drawerOpen}
         className={`mobile-drawer ${drawerOpen ? "open" : ""}`}
       >
-        <div className="drawer-inner">
-          <div className="drawer-header">
-            <span className="drawer-title">Menu</span>
-            <button
-              ref={drawerCloseBtnRef}
-              type="button"
-              className="drawer-close"
-              aria-label="Close Navigation Menu"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <XmarkIcon size="1.25rem" />
-            </button>
-          </div>
-          <nav className="drawer-nav" aria-label="Mobile navigation">
-            {navigationSections.map(({ key, label, emoji }) => {
-              const isCurrent = pathname === `/categories/${key}`;
-              const isSubOpen = expandedDrawerSection === key;
-              const sectionProjects = projects.filter(
-                (project) => project.section === key && !project.archived,
-              );
-              return (
-                <div className="drawer-nav-group" key={key}>
-                  <div className="drawer-nav-row">
-                    <Link
-                      href={`/categories/${key}`}
-                      aria-current={isCurrent ? "page" : undefined}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      <span aria-hidden="true">{emoji}</span>
-                      <span>{label}</span>
-                    </Link>
-                    {sectionProjects.length > 0 && (
-                      <button
-                        type="button"
-                        className="drawer-expand-btn"
-                        aria-expanded={isSubOpen}
-                        aria-label={`${isSubOpen ? "Collapse" : "Expand"} ${label} projects`}
-                        onClick={() =>
-                          setExpandedDrawerSection((prev) => (prev === key ? null : key))
-                        }
+        {drawerOpen && (
+          <div className="drawer-inner">
+            <div className="drawer-header">
+              <span className="drawer-title">Menu</span>
+              <button
+                ref={drawerCloseBtnRef}
+                type="button"
+                className="drawer-close"
+                aria-label="Close Navigation Menu"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <XmarkIcon size="1.25rem" />
+              </button>
+            </div>
+            <nav className="drawer-nav" aria-label="Mobile navigation">
+              {navigationSections.map(({ key, label, emoji }) => {
+                const isCurrent = pathname === `/categories/${key}`;
+                const isSubOpen = expandedDrawerSection === key;
+                const sectionProjects = navProjects.filter(
+                  (project) => project.section === key,
+                );
+                return (
+                  <div className="drawer-nav-group" key={key}>
+                    <div className="drawer-nav-row">
+                      <Link
+                        href={`/categories/${key}`}
+                        prefetch={false}
+                        aria-current={isCurrent ? "page" : undefined}
+                        onClick={() => setDrawerOpen(false)}
                       >
-                        <ChevronRightIcon size="1.05rem" />
-                      </button>
+                        <span aria-hidden="true">{emoji}</span>
+                        <span>{label}</span>
+                      </Link>
+                      {sectionProjects.length > 0 && (
+                        <button
+                          type="button"
+                          className="drawer-expand-btn"
+                          aria-expanded={isSubOpen}
+                          aria-label={`${isSubOpen ? "Collapse" : "Expand"} ${label} projects`}
+                          onClick={() =>
+                            setExpandedDrawerSection((prev) => (prev === key ? null : key))
+                          }
+                        >
+                          <ChevronRightIcon size="1.05rem" />
+                        </button>
+                      )}
+                    </div>
+                    {isSubOpen && sectionProjects.length > 0 && (
+                      <div className="drawer-sublist">
+                        {sectionProjects.map((project) => (
+                          <Link
+                            key={project.id}
+                            href={`/projects/${project.id}`}
+                            prefetch={false}
+                            onClick={() => setDrawerOpen(false)}
+                          >
+                            {project.emoji && <span aria-hidden="true">{project.emoji}</span>}
+                            <span>{project.name}</span>
+                          </Link>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  {isSubOpen && sectionProjects.length > 0 && (
-                    <div className="drawer-sublist">
-                      {sectionProjects.map((project) => (
-                        <Link
-                          key={project.id}
-                          href={`/projects/${project.id}`}
-                          onClick={() => setDrawerOpen(false)}
-                        >
-                          {project.emoji && <span aria-hidden="true">{project.emoji}</span>}
-                          <span>{project.name}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            <button
-              type="button"
-              className="drawer-action-btn"
-              onClick={() => {
-                setDrawerOpen(false);
-                handleOpenSearchClick();
-              }}
-            >
-              <MagnifyingGlassIcon size="1.05rem" className="inline-symbol" />
-              <span>Search projects</span>
-            </button>
-          </nav>
-        </div>
+                );
+              })}
+              <button
+                type="button"
+                className="drawer-action-btn"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  handleOpenSearchClick();
+                }}
+              >
+                <MagnifyingGlassIcon size="1.05rem" className="inline-symbol" />
+                <span>Search projects</span>
+              </button>
+            </nav>
+          </div>
+        )}
       </div>
 
       <div

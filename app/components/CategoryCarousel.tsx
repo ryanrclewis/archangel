@@ -18,8 +18,13 @@ export type CategoryCtaCard = {
   tone?: "muted" | "blue" | "green" | "amber" | "red" | "purple";
 };
 
+export type CarouselProject = Pick<
+  Project,
+  "id" | "name" | "emoji" | "type" | "tagline" | "description" | "clients" | "values"
+>;
+
 type Props = {
-  projects: Project[];
+  projects: CarouselProject[];
   ctaCard?: CategoryCtaCard;
   ctaCards?: CategoryCtaCard[];
 };
@@ -105,6 +110,7 @@ export function CategoryCarousel({ projects, ctaCard, ctaCards }: Props) {
             >
               <Link
                 href={`/projects/${project.id}`}
+                prefetch={false}
                 className="card-stretched-link"
                 aria-label={`${project.name} — View project`}
               />
@@ -141,6 +147,7 @@ export function CategoryCarousel({ projects, ctaCard, ctaCards }: Props) {
               {isInternal ? (
                 <Link
                   href={card.href}
+                  prefetch={false}
                   className="card-stretched-link"
                   aria-label={`${card.title}: ${card.ctaLabel}`}
                 />

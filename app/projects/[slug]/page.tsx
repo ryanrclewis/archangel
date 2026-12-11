@@ -4,8 +4,7 @@ import { BreadcrumbNav, type BreadcrumbItem } from "@/app/components/BreadcrumbN
 import { PageLayout } from "@/app/components/PageLayout";
 import { ProjectClients } from "@/app/components/ProjectClients";
 import { CaseStudyMarkdown } from "@/app/components/CaseStudyMarkdown";
-import { BusinessSchoolItInquiryForm } from "@/app/components/BusinessSchoolItInquiryForm";
-import { SmartHomeInquiryForm } from "@/app/components/SmartHomeInquiryForm";
+import { ProjectInquiryForm } from "@/app/components/ProjectInquiryForm";
 import { ArrowUpRightIcon } from "@/app/components/SfSymbols";
 import { formatUppercaseLabel } from "@/app/utils/brandText";
 import { getProjectById, getProjectIds, type ProjectSection } from "../../data/projects";
@@ -197,12 +196,11 @@ export default async function ProjectPage({ params }: RouteProps) {
           </section>
         ) : null}
 
-        {project.inquiryType === "smart-home" ? (
-          <SmartHomeInquiryForm contactEmail={siteConfig.contactEmail} />
-        ) : null}
-
-        {project.inquiryType === "it-environments" ? (
-          <BusinessSchoolItInquiryForm contactEmail={siteConfig.contactEmail} />
+        {project.inquiryType ? (
+          <ProjectInquiryForm
+            inquiryType={project.inquiryType}
+            contactEmail={siteConfig.contactEmail}
+          />
         ) : null}
       </article>
     </PageLayout>
