@@ -68,6 +68,8 @@ export type Project = {
   embed?: ProjectEmbed;
   /** Optional long-form Markdown case study rendered on the project detail page. */
   caseStudy?: string;
+  /** Optional specialized inquiry form rendered on the project detail page. */
+  inquiryType?: "smart-home" | "it-environments";
   /** Admin-only flag indicating this project needs more information to serve as a strong portfolio piece. */
   needsWork?: boolean;
   /** Admin-only suggestions for strengthening this project for university and Big Tech roles. */

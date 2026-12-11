@@ -337,7 +337,7 @@ function renderBlocks(markdown: string, keyPrefix = "blk"): React.ReactNode[] {
       continue;
     }
 
-    // Blockquotes & GitHub-style alerts
+    // Blockquotes
     if (/^>\s?/.test(trimmed)) {
       const quoteLines: string[] = [];
       while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
@@ -345,33 +345,12 @@ function renderBlocks(markdown: string, keyPrefix = "blk"): React.ReactNode[] {
         i++;
       }
 
-      const alertMatch = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/i.exec(
-        quoteLines[0]?.trim() ?? ""
+      const bodyMd = quoteLines.join("\n");
+      blocks.push(
+        <blockquote key={key} className="case-study-quote">
+          {renderBlocks(bodyMd, `${key}-q`)}
+        </blockquote>
       );
-      if (alertMatch) {
-        const alertType = alertMatch[1].toLowerCase();
-        const bodyMd = quoteLines.slice(1).join("\n");
-        blocks.push(
-          <aside
-            key={key}
-            className={`case-study-callout case-study-callout--${alertType}`}
-          >
-            <p className="case-study-callout-label">
-              {alertMatch[1].charAt(0).toUpperCase() + alertMatch[1].slice(1).toLowerCase()}
-            </p>
-            <div className="case-study-callout-body">
-              {renderBlocks(bodyMd, `${key}-alert`)}
-            </div>
-          </aside>
-        );
-      } else {
-        const bodyMd = quoteLines.join("\n");
-        blocks.push(
-          <blockquote key={key} className="case-study-quote">
-            {renderBlocks(bodyMd, `${key}-q`)}
-          </blockquote>
-        );
-      }
       continue;
     }
 

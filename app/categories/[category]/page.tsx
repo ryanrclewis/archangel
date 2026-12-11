@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BreadcrumbNav } from "@/app/components/BreadcrumbNav";
 import { CategoryCarousel } from "@/app/components/CategoryCarousel";
@@ -62,18 +63,40 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
     (project) => project.section === categorySlug && !project.archived,
   );
 
-  const bespokeCtaCard =
+  const bespokeCtaCards =
     categorySlug === "bespoke"
-      ? {
-          emoji: "🤝",
-          type: "Custom Software",
-          title: "Your Business",
-          description:
-            "Thoughtful, human-centered software and AI workflows built around how your team actually works.",
-          href: `mailto:${siteConfig.contactEmail}`,
-          ctaLabel: "Start a project",
-          tone: "amber" as const,
-        }
+      ? [
+          {
+            emoji: "🤝",
+            type: "Custom Software",
+            title: "Your Business",
+            description:
+              "Thoughtful, human-centered software and AI workflows built around how your team actually works.",
+            href: `mailto:${siteConfig.contactEmail}`,
+            ctaLabel: "Start a project",
+            tone: "amber" as const,
+          },
+          {
+            emoji: "🖥️",
+            type: "Michigan IT Inquiry",
+            title: "Your School or Office",
+            description:
+              "Setting up networking, managed devices, security, or cloud workspaces for a business or school in Michigan?",
+            href: "/projects/it-environments#inquiry",
+            ctaLabel: "Submit an IT inquiry",
+            tone: "blue" as const,
+          },
+          {
+            emoji: "📡",
+            type: "Michigan Inquiry",
+            title: "Your Home",
+            description:
+              "Planning a smart home setup, security system, or Starlink installation in Michigan? Share your goals and preferences.",
+            href: "/projects/smart-home#inquiry",
+            ctaLabel: "Submit a smart home inquiry",
+            tone: "green" as const,
+          },
+        ]
       : undefined;
 
   return (
@@ -92,16 +115,24 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             {categorySlug === "bespoke" && (
               <>
                 {" "}
-                To explore human-centered AI experiences for your organization,{" "}
+                To explore custom software for your organization,{" "}
                 <a className="category-hero-link" href={`mailto:${siteConfig.contactEmail}`}>
                   contact us
                 </a>
+                , or submit a Michigan inquiry for{" "}
+                <Link className="category-hero-link" href="/projects/it-environments#inquiry">
+                  business &amp; school IT
+                </Link>{" "}
+                or{" "}
+                <Link className="category-hero-link" href="/projects/smart-home#inquiry">
+                  smart home installation
+                </Link>
                 .
               </>
             )}
           </p>
         </section>
-        <CategoryCarousel projects={categoryProjects} ctaCard={bespokeCtaCard} />
+        <CategoryCarousel projects={categoryProjects} ctaCards={bespokeCtaCards} />
         {categorySlug === "bespoke" && (
           <CvSection
             id="timeline"
