@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getPhraseAccentVars } from "@/app/utils/phraseStyles";
+import { sanitizeUrl } from "@/app/utils/safeUrl";
 
 export type TypewriterPhrase = {
   text: string;
@@ -90,7 +91,7 @@ export default function Typewriter({
   if (!phrases || phrases.length === 0) return null;
 
   const phraseObj = phrases[index % phrases.length];
-  const currentLink = typeof phraseObj === "string" ? undefined : phraseObj.link;
+  const currentLink = sanitizeUrl(typeof phraseObj === "string" ? undefined : phraseObj.link);
   const currentText = getPhraseText(phraseObj);
   const visibleText = isStatic ? currentText : display;
   const lookupText = currentText.replace(/[.,!?;:]+$/, "");

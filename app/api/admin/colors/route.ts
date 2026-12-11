@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { guardAdmin } from "@/app/lib/adminGuard";
+import { isValidHexColor } from "@/app/utils/safeUrl";
 
 const COLOR_VARS = [
   "--paper",
@@ -38,7 +40,10 @@ function parseColors(css: string): Record<string, string> {
   return result;
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = guardAdmin(req);
+  if (denied) return denied;
+
   const { readFileSync } = await import("fs");
   const { join } = await import("path");
   const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf-8");
@@ -46,28 +51,44 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = guardAdmin(req);
+  if (denied) return denied;
+
   const { readFileSync, writeFileSync } = await import("fs");
   const { join } = await import("path");
   const cssPath = join(process.cwd(), "app/globals.css");
-  const updates: Record<string, string> = await req.json();
+  const body = await req.json();
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  }
+
+  const updates = body as Record<string, unknown>;
   let css = readFileSync(cssPath, "utf-8");
 
   for (const [varName, value] of Object.entries(updates)) {
     if (!COLOR_VARS.includes(varName)) continue;
+    if (!isValidHexColor(value)) {
+      return NextResponse.json(
+        { error: `Invalid hex color for ${varName}` },
+        { status: 400 },
+      );
+    }
+    const cleanValue = value.trim();
     css = css.replace(
       new RegExp(`(${varName}:\\s*)([^;\\n]+)(;)`),
-      `$1${value}$3`
+      `$1${cleanValue}$3`,
     );
   }
 
   // Keep light-mode translucent paper layers synchronized when --paper changes
-  if (typeof updates["--paper"] === "string") {
+  if (isValidHexColor(updates["--paper"])) {
     const triplet = hexToRgbTriplet(updates["--paper"]);
     if (triplet) {
       for (const layerVar of ["--shell-background", "--header-background", "--backdrop-background"]) {
         css = css.replace(
           new RegExp(`(${layerVar}:\\s*rgba\\()\\d+,\\s*\\d+,\\s*\\d+(,\\s*[0-9.]+\\)\\s*;)`),
-          `$1${triplet}$2`
+          `$1${triplet}$2`,
         );
       }
     }

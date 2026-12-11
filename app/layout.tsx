@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CommandPaletteLoader } from "@/app/components/CommandPaletteLoader";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
+import { sanitizeImageFilename } from "@/app/utils/safeUrl";
 import siteConfig from "./data/site-config.json";
 
 export const viewport: Viewport = {
@@ -52,7 +53,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const backgroundImage = siteConfig.backgroundImage ?? "background-painting.webp";
+  const backgroundImage =
+    sanitizeImageFilename(siteConfig.backgroundImage) ?? "background-painting.webp";
   const bodyStyle = { "--bg-image": `url("/${backgroundImage}")` } as React.CSSProperties;
 
   return (

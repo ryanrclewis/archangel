@@ -95,7 +95,7 @@ export function MermaidDiagram({ chart }: Props) {
 
         mermaid.initialize({
           startOnLoad: false,
-          securityLevel: "loose",
+          securityLevel: "strict",
           theme: "base",
           themeVariables: {
             darkMode: dark,

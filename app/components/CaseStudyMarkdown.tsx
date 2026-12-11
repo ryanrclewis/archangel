@@ -1,4 +1,5 @@
 import React from "react";
+import { sanitizeUrl } from "@/app/utils/safeUrl";
 import { ArrowUpRightIcon } from "./SfSymbols";
 import { MermaidDiagramLazy } from "./MermaidDiagramLazy";
 
@@ -37,25 +38,29 @@ function renderInline(text: string, keyPrefix = "in"): React.ReactNode[] {
       nodes.push(<code key={key}>{match[2].slice(1, -1)}</code>);
     } else if (match[3]) {
       const label = match[4];
-      const href = match[5];
-      const isExternal = /^https?:\/\//i.test(href);
-      nodes.push(
-        <a
-          key={key}
-          href={href}
-          target={isExternal ? "_blank" : undefined}
-          rel={isExternal ? "noopener noreferrer" : undefined}
-        >
-          {renderInline(label, `${key}-a`)}
-          {isExternal && (
-            <>
-              {" "}
-              <ArrowUpRightIcon size="0.85em" className="inline-symbol" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </>
-          )}
-        </a>
-      );
+      const safeHref = sanitizeUrl(match[5]);
+      if (!safeHref) {
+        nodes.push(renderInline(label, `${key}-a`));
+      } else {
+        const isExternal = /^https?:\/\//i.test(safeHref);
+        nodes.push(
+          <a
+            key={key}
+            href={safeHref}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+          >
+            {renderInline(label, `${key}-a`)}
+            {isExternal && (
+              <>
+                {" "}
+                <ArrowUpRightIcon size="0.85em" className="inline-symbol" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </>
+            )}
+          </a>
+        );
+      }
     } else if (match[6]) {
       nodes.push(
         <strong key={key}>{renderInline(match[7], `${key}-b`)}</strong>
@@ -325,14 +330,16 @@ function renderBlocks(markdown: string, keyPrefix = "blk"): React.ReactNode[] {
     const imgMatch = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
     if (imgMatch) {
       const alt = imgMatch[1];
-      const src = imgMatch[2];
-      blocks.push(
-        <figure key={key} className="case-study-figure">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={alt} loading="lazy" decoding="async" />
-          {alt && <figcaption>{alt}</figcaption>}
-        </figure>
-      );
+      const safeSrc = sanitizeUrl(imgMatch[2], { allowMailto: false, allowHash: false });
+      if (safeSrc) {
+        blocks.push(
+          <figure key={key} className="case-study-figure">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={safeSrc} alt={alt} loading="lazy" decoding="async" />
+            {alt && <figcaption>{alt}</figcaption>}
+          </figure>
+        );
+      }
       i++;
       continue;
     }

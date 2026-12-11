@@ -7,6 +7,7 @@ import { CaseStudyMarkdown } from "@/app/components/CaseStudyMarkdown";
 import { ProjectInquiryForm } from "@/app/components/ProjectInquiryForm";
 import { ArrowUpRightIcon } from "@/app/components/SfSymbols";
 import { formatUppercaseLabel } from "@/app/utils/brandText";
+import { sanitizeUrl } from "@/app/utils/safeUrl";
 import { getProjectById, getProjectIds, type ProjectSection } from "../../data/projects";
 import siteConfig from "../../data/site-config.json";
 
@@ -64,7 +65,14 @@ export default async function ProjectPage({ params }: RouteProps) {
   const projectLinks = [
     ...(project.url?.trim() ? [{ label: "Open project", href: project.url.trim() }] : []),
     ...(project.externalLinks ?? []).filter((link) => link.href?.trim()),
-  ];
+  ]
+    .map((link) => ({ ...link, href: sanitizeUrl(link.href) }))
+    .filter((link): link is { label: string; href: string } => Boolean(link.href));
+
+  const safeEmbedSrc = sanitizeUrl(project.embed?.src, {
+    allowMailto: false,
+    allowHash: false,
+  });
 
   const breadcrumbs: BreadcrumbItem[] = [{ label: "Home", href: "/" }];
   if (project.archived) {
@@ -81,11 +89,13 @@ export default async function ProjectPage({ params }: RouteProps) {
     project.embed?.width && project.embed?.height && project.embed.width < project.embed.height,
   );
 
-  const landscapeEmbed = project.embed && !isPortraitEmbed ? (
+  const landscapeEmbed = project.embed && safeEmbedSrc && !isPortraitEmbed ? (
     <section className="detail-embed detail-embed-landscape" aria-label={`${project.name} embed`}>
       <iframe
-        src={project.embed.src}
+        src={safeEmbedSrc}
         title={project.embed.title ?? `${project.name} embed`}
+        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+        referrerPolicy="no-referrer"
         style={{
           border: "1px solid var(--hairline)",
           width: "100%",
@@ -116,11 +126,13 @@ export default async function ProjectPage({ params }: RouteProps) {
         <p className="lede">{project.description || project.tagline}</p>
       </div>
 
-      {project.embed && isPortraitEmbed ? (
+      {project.embed && safeEmbedSrc && isPortraitEmbed ? (
         <section className="detail-embed detail-embed-portrait" aria-label={`${project.name} embed`}>
           <iframe
-            src={project.embed.src}
+            src={safeEmbedSrc}
             title={project.embed.title ?? `${project.name} embed`}
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+            referrerPolicy="no-referrer"
             style={{
               border: "1px solid var(--hairline)",
               width: "100%",

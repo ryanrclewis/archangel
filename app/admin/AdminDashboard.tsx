@@ -22,7 +22,18 @@ import {
 
 const VALID_TABS: AdminTabId[] = ["projects", "themes", "typewriter", "background", "colors"];
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ adminToken }: { adminToken: string }) {
+  const adminFetch = useCallback(
+    (input: string, init: RequestInit = {}) => {
+      const headers = new Headers(init.headers);
+      if (adminToken) {
+        headers.set("x-admin-token", adminToken);
+      }
+      return fetch(input, { ...init, headers });
+    },
+    [adminToken],
+  );
+
   const [tab, setTab] = useState<AdminTabId>("projects");
   const [loading, setLoading] = useState(true);
 
@@ -68,15 +79,20 @@ export default function AdminDashboard() {
 
   // Load all admin datasets in parallel
   useEffect(() => {
+    if (!adminToken) {
+      setLoading(false);
+      showToast("Set ADMIN_LOCAL_TOKEN in .env.local and restart dev server", "error");
+      return;
+    }
     let active = true;
     Promise.all([
-      fetch("/api/admin/colors").then((r) => r.json()),
-      fetch("/api/admin/value-colors").then((r) => r.json()),
-      fetch("/api/admin/typewriter-phrases").then((r) => r.json()),
-      fetch("/api/admin/projects").then((r) => r.json()),
-      fetch("/api/admin/themes").then((r) => r.json()),
-      fetch("/api/admin/site-config").then((r) => r.json()),
-      fetch("/api/admin/upload-image").then((r) => r.json()),
+      adminFetch("/api/admin/colors").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      adminFetch("/api/admin/value-colors").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      adminFetch("/api/admin/typewriter-phrases").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      adminFetch("/api/admin/projects").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      adminFetch("/api/admin/themes").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      adminFetch("/api/admin/site-config").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      adminFetch("/api/admin/upload-image").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
     ])
       .then(([c, vc, tp, pr, th, sc, img]) => {
         if (!active) return;
@@ -92,7 +108,7 @@ export default function AdminDashboard() {
         setImages(img?.images ?? []);
       })
       .catch(() => {
-        if (active) showToast("Failed to load admin data", "error");
+        if (active) showToast("Failed to load admin data (check ADMIN_LOCAL_TOKEN)", "error");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -101,7 +117,7 @@ export default function AdminDashboard() {
     return () => {
       active = false;
     };
-  }, [showToast]);
+  }, [adminFetch, adminToken, showToast]);
 
   const colorsDirty = useMemo(
     () =>
@@ -122,7 +138,7 @@ export default function AdminDashboard() {
   const persistProjects = useCallback(
     async (updated: Project[], message: string) => {
       setProjects(updated);
-      const res = await fetch("/api/admin/projects", {
+      const res = await adminFetch("/api/admin/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updated),
@@ -133,7 +149,7 @@ export default function AdminDashboard() {
       }
       showToast(message);
     },
-    [showToast]
+    [adminFetch, showToast]
   );
 
   const saveProject = async (project: Project, originalId: string) => {
@@ -225,12 +241,12 @@ export default function AdminDashboard() {
 
   const saveColors = useCallback(async () => {
     const [r1, r2] = await Promise.all([
-      fetch("/api/admin/colors", {
+      adminFetch("/api/admin/colors", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(colors),
       }),
-      fetch("/api/admin/value-colors", {
+      adminFetch("/api/admin/value-colors", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(valueColors),
@@ -243,16 +259,16 @@ export default function AdminDashboard() {
     setSavedColors(colors);
     setSavedValueColors(valueColors);
     showToast("Colors saved");
-  }, [colors, valueColors, showToast]);
+  }, [adminFetch, colors, valueColors, showToast]);
 
   const saveTypewriterPhrases = useCallback(async () => {
     const [r1, r2] = await Promise.all([
-      fetch("/api/admin/typewriter-phrases", {
+      adminFetch("/api/admin/typewriter-phrases", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(typewriterPhrases),
       }),
-      fetch("/api/admin/value-colors", {
+      adminFetch("/api/admin/value-colors", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(valueColors),
@@ -265,10 +281,10 @@ export default function AdminDashboard() {
     setSavedPhrases(typewriterPhrases);
     setSavedValueColors(valueColors);
     showToast("Typewriter phrases saved");
-  }, [typewriterPhrases, valueColors, showToast]);
+  }, [adminFetch, typewriterPhrases, valueColors, showToast]);
 
   const applyTheme = async (id: string) => {
-    const res = await fetch("/api/admin/themes", {
+    const res = await adminFetch("/api/admin/themes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "apply", id }),
@@ -287,7 +303,7 @@ export default function AdminDashboard() {
   };
 
   const saveTheme = async (theme: Theme) => {
-    const res = await fetch("/api/admin/themes", {
+    const res = await adminFetch("/api/admin/themes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "save", theme }),
@@ -305,7 +321,7 @@ export default function AdminDashboard() {
 
   const deleteTheme = async (id: string) => {
     const target = themes.find((t) => t.id === id);
-    const res = await fetch("/api/admin/themes", {
+    const res = await adminFetch("/api/admin/themes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete", id }),
@@ -319,7 +335,7 @@ export default function AdminDashboard() {
   };
 
   const updateSiteConfig = async (updates: Partial<SiteConfig>, message: string) => {
-    const res = await fetch("/api/admin/site-config", {
+    const res = await adminFetch("/api/admin/site-config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),
@@ -335,7 +351,7 @@ export default function AdminDashboard() {
   const uploadBackgroundImage = async (file: File) => {
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/admin/upload-image", { method: "POST", body: fd });
+    const res = await adminFetch("/api/admin/upload-image", { method: "POST", body: fd });
     const data = await res.json();
     if (!res.ok || !data.ok) {
       showToast(data.error ?? "Upload failed", "error");
@@ -351,7 +367,7 @@ export default function AdminDashboard() {
   const publish = async () => {
     setPublishing(true);
     try {
-      const res = await fetch("/api/admin/git-push", {
+      const res = await adminFetch("/api/admin/git-push", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

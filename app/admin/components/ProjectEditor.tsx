@@ -737,11 +737,15 @@ export function ProjectEditor({
                 <input
                   id="proj-embed-w"
                   type="number"
+                  min={1}
+                  max={4096}
+                  step={1}
                   className="admin-input admin-input--mono"
                   value={p.embed?.width ?? ""}
-                  onChange={(e) =>
-                    setEmbed("width", e.target.value ? Number(e.target.value) : undefined)
-                  }
+                  onChange={(e) => {
+                    const n = e.target.value ? Number(e.target.value) : undefined;
+                    setEmbed("width", n && Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 4096) : undefined);
+                  }}
                 />
               </div>
               <div className="admin-field">
@@ -751,11 +755,15 @@ export function ProjectEditor({
                 <input
                   id="proj-embed-h"
                   type="number"
+                  min={1}
+                  max={4096}
+                  step={1}
                   className="admin-input admin-input--mono"
                   value={p.embed?.height ?? ""}
-                  onChange={(e) =>
-                    setEmbed("height", e.target.value ? Number(e.target.value) : undefined)
-                  }
+                  onChange={(e) => {
+                    const n = e.target.value ? Number(e.target.value) : undefined;
+                    setEmbed("height", n && Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 4096) : undefined);
+                  }}
                 />
               </div>
               <div className="admin-field admin-field--full">

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getPhraseAccentVars } from "@/app/utils/phraseStyles";
+import { sanitizeUrl } from "@/app/utils/safeUrl";
 import type { TypewriterPhrase } from "./types";
 
 type Props = {
@@ -241,9 +242,9 @@ export function TypewriterTab({
                 onChange={(e) => setPhrase(idx, "link", e.target.value)}
               />
               <div className="admin-phrase-controls">
-                {p.link && (
+                {sanitizeUrl(p.link) && (
                   <a
-                    href={p.link}
+                    href={sanitizeUrl(p.link)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="admin-icon-btn"

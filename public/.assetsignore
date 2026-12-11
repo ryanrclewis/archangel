@@ -1,0 +1,8 @@
+wrangler.json
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.git
+.DS_Store
+.vite

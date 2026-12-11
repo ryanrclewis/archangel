@@ -15,6 +15,7 @@ import {
   type SearchableProject,
 } from "@/app/data/projects-client";
 import { getPhraseChipStyle } from "@/app/utils/phraseStyles";
+import { sanitizeUrl } from "@/app/utils/safeUrl";
 import { searchProjects } from "@/app/utils/searchProjects";
 
 export type InitialPaletteTrigger = "hover" | "pin" | null;
@@ -161,9 +162,10 @@ export function CommandPalette({ initialTrigger = null }: CommandPaletteProps) {
 
   const navigateToProject = useCallback(
     (project: SearchableProject) => {
-      const href = project.url ?? `/projects/${project.id}`;
+      const safeExternal = sanitizeUrl(project.url, { allowMailto: false, allowHash: false });
+      const href = safeExternal ?? `/projects/${project.id}`;
       closePalette();
-      if (project.url?.startsWith("http")) {
+      if (safeExternal && /^https?:\/\//i.test(safeExternal)) {
         window.open(href, "_blank", "noopener,noreferrer");
       } else {
         router.push(href);
